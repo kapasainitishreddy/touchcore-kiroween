@@ -96,6 +96,25 @@ Exact checks run for this feature:
 
 Credit: Kiro Web with Amazon Ergo only. Web search/fetch was used for the primary-source checks above; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
 
+### Versioned replays (Dec 2, Kiro Web + Amazon Ergo)
+Exports now use an explicit envelope (`format: "touchcore-replay"`, `version: 2`, `app`, `payload`) around the engine's real `touchcore-events-v1` record. Legacy raw event logs import through bounded pure migrations: 0→1 wraps the legacy record, and 1→2 adds app identity. Migration is capped (8 steps, configurable for tests), rejects future versions, clones every input, and never evaluates imported data. Preview migrates and replays the record in an isolated fork, reporting compatible/error status, version path, app, event count, migrations and resulting state. Apply previews again first and only then calls the engine's atomic `import`; errors leave live state and events untouched. The toolbar shows preview/apply/cancel controls, an empty state, error text, and a state preview, and both apps' export buttons now write versioned envelopes.
+
+Primary sources and concrete decisions:
+- USENIX WebRR, *WebRR: A Forensic System for Replaying and Investigating Web-Based Attacks in the Modern Web*: https://www.usenix.org/conference/usenixsecurity24/presentation/allen and paper https://www.usenix.org/system/files/usenixsecurity24-allen.pdf (verified through USENIX search records; direct fetch returned 403). Decision borrowed: treat replay compatibility as a first-class boundary and validate before trusting a recording. No WebRR code or dependency adopted.
+- USENIX ATC '17 rr work: https://www.usenix.org/conference/atc17/technical-sessions/presentation/ocallahan (verified through USENIX search records). Decision: deterministic replay is only useful if the recorded execution can be revalidated before it changes state. No rr code adopted.
+- W3C WCAG 2.2 Understanding 4.1.3 Status Messages: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html (verified through W3C search records). Decision: preview/apply outcomes are announced through `role="status"`, and errors are text, not color alone.
+- No maintained open-source component was added: the migration layer is small and dependency-free. Playwright (Apache-2.0, https://github.com/microsoft/playwright/blob/main/LICENSE) remains a verification reference only, not a bundled component.
+
+Exact checks run for this feature:
+- `node --test tests/touchcore-replay-migrations.test.mjs`: 11 tests, 11 pass, 0 fail.
+- `npm test`: 245 tests, 245 pass, 0 fail.
+- `npm run build`: "Built TouchCore into public/".
+- `git diff --check`: clean.
+- Coverage includes current/v1/legacy round-trips, bounded migration, future-version rejection, malformed/foreign/wrong-app errors, preview purity, atomic apply, app export wiring and offline cache allowlist.
+- Real-browser legacy import/preview/commit verification is attempted separately in this session; no browser result is claimed in this entry yet.
+
+Credit: Kiro Web with Amazon Ergo only. Web search/fetch was used for the primary-source checks above; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
+
 ### Kiro drafted adversarial seek tests (Dec 2)
 One Kiro CLI request (read-only) drafted tests/touchcore-seek-adversarial.test.mjs: 21 tests of seek combined with fork, export/import, trace, reset, the event cap, undo and getEvents aliasing. Kiro could not write the file (tool permissions in non-interactive mode), so it returned the code and the assistant saved it unchanged. All 21 passed on the first run. Assistant mutation checks of engine.js: seven real breaks, each caught by these tests. Three of them (history cap off by one, getEvents returning the internal array, import keeping the old redo future) were NOT caught by the assistant's own seek tests, so the Kiro draft added real coverage. Meter after the request: Credits (43.75 of 50 covered in plan), 87.5%
 

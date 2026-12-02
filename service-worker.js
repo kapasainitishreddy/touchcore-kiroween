@@ -1,5 +1,5 @@
 /* TouchCore: public assets only. Personal documents never enter this cache. */
-const CACHE="touchcore-04e5793dd73c41",PREFIX="touchcore-";
+const CACHE="touchcore-04e5793dd73c42",PREFIX="touchcore-";
 const FILES=[
   "ATTRIBUTION.md",
   "MEDIA_REVIEW.json",
@@ -53,6 +53,7 @@ const FILES=[
   "touchcore/core/inspector.js",
   "touchcore/core/prefs.js",
   "touchcore/core/regression-export.js",
+  "touchcore/core/replay-migrations.js",
   "touchcore/core/toolbar.js",
   "touchcore/index.html",
   "touchcore/overview.css",

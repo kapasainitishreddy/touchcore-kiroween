@@ -5,6 +5,7 @@ import {prefs} from '../../core/prefs.js';
 import {trace} from '../../core/toolbar.js';
 import {initial,reduceLab,signal,clamp,inverseSquareCheck,CHALLENGES,challengeTarget,explainResult,MODELS,modelOf,experimentOf,challengeOf,modelTarget,readingOf,rowCheck,CONTROL_EVENTS,validateLabEvent} from './lab.js';
 import {$,download,escapeHtml} from '../../../shared/common.js';
+import {createReplay} from '../../core/replay-migrations.js';
 import {registerCues,playCue,installAudioToggle} from '../../../shared/audio-cues.js';
 registerCues({lock:'assets/audio/lock.ogg',measure:'assets/audio/measure.ogg',success:'assets/audio/success.ogg',miss:'assets/audio/miss.ogg',switch:'assets/audio/switch.ogg'});
 installAudioToggle();
@@ -33,7 +34,7 @@ dist.addEventListener('change',e=>{const m=modelOf(engine.getState?engine.getSta
 $('#near').addEventListener('click',()=>{trace.note('tap on Nearer button');engine.dispatch('NUDGE',{value:-.5});});$('#far').addEventListener('click',()=>{trace.note('tap on Farther button');engine.dispatch('NUDGE',{value:.5});});
 $('#record').addEventListener('click',()=>{const prevR=(engine.getState().results||[]).length,prevL=(engine.getState().log||[]).length;engine.dispatch('RECORD',{});const st=engine.getState();if((st.results||[]).length>prevR)playCue(st.results[st.results.length-1].close?'success':'miss');else if((st.log||[]).length>prevL)playCue('measure');});$('#challenge').addEventListener('change',e=>{$('#reason').value='';engine.dispatch('SET_CHALLENGE',{id:e.target.value});});$('#lock').addEventListener('click',()=>{const g=$('#guess').value;if(g!==''){engine.dispatch('PREDICT',{value:Number(g),reason:$('#reason').value});if(engine.getState().prediction)playCue('lock');}});$('#clearlog').addEventListener('click',()=>engine.dispatch('CLEAR_LOG',{}));
 document.querySelectorAll('.exp-switch [data-experiment]').forEach(b=>b.addEventListener('click',()=>{const before=experimentOf(engine.getState());engine.dispatch('SET_EXPERIMENT',{id:b.dataset.experiment});if(experimentOf(engine.getState())!==before)playCue('switch');}));
-$('#undo').addEventListener('click',()=>engine.undo());$('#reset').addEventListener('click',()=>{const previous=engine.export();undoable('Session reset',()=>engine.import(previous));engine.reset();});$('#export').addEventListener('click',()=>download('touchcore-science-events.json',engine.export()));
+$('#undo').addEventListener('click',()=>engine.undo());$('#reset').addEventListener('click',()=>{const previous=engine.export();undoable('Session reset',()=>engine.import(previous));engine.reset();});$('#export').addEventListener('click',()=>download('touchcore-science-replay.json',createReplay(engine,{app:'science-playground'})));
 engine.subscribe((s,count)=>{const exp=experimentOf(s),m=MODELS[exp],av=s[m.a.key],bv=s[m.b.key],rd=readingOf(s);
  window.LAB_MODEL={pa:m.pa,pb:m.pb,aShort:m.a.short,bShort:m.b.short,readingName:m.readingName,bench:m.label};
  mass.value=av;dist.value=bv;$('#result').textContent=rd.toFixed(3);$('#distanceValue').textContent=bv.toFixed(1);$('#massValue').textContent=av.toFixed(1);$('#message').textContent=s.message;

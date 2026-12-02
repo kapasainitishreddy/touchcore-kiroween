@@ -35,3 +35,9 @@ body{overflow-wrap:anywhere}.btn{min-height:44px}.row,.between{flex-wrap:wrap}bu
 .parity-lab tr.parity-mismatch{background:#8882;box-shadow:inset 3px 0 0 currentColor}
 .parity-lab pre{max-height:160px;overflow:auto;white-space:pre-wrap;font-size:11px}
 @media(max-width:560px){.parity-lab table{min-width:460px}}
+
+/* Versioned replay preview (shared replay tools) */
+.replay-tools{margin:12px 0;padding:12px 0;border-top:1px solid #8884}
+.replay-tools summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.replay-tools .row{margin-top:8px}
+.replay-tools .trace-preview{margin-top:8px}

@@ -2,6 +2,7 @@ import {load, save, download, toast} from '../../shared/common.js';
 import {prefs} from './prefs.js';
 import {createTrace, instrument} from './inspector.js';
 import {buildRegressionTest, regressionAppFor} from './regression-export.js';
+import {createReplay, previewReplay, applyReplay, replayAppFor, replayAppLabel} from './replay-migrations.js';
 
 export const trace = createTrace();
 
@@ -220,7 +221,7 @@ function formatState(value) {
 /** Optional DOM adapter. The event runtime itself has no browser dependency. */
 export function attachReplayTools(engine, {key, host}) {
   const root=document.createElement('section');root.className='engine-tools';
-  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><button class="btn ghost" data-compare disabled>Compare saved branch</button><label class="btn ghost">Import events<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace>Inspect replay states</button></div><label class="row scrub"><span>History</span><input type="range" min="0" max="0" value="0" step="1" data-scrub aria-label="Scrub through your action history"><output data-scrub-out>0 of 0</output></label><p data-status class="muted" role="status"></p><section class="branch-compare" data-compare-panel aria-label="Saved branch comparison" tabindex="-1" hidden><div class="between"><h3 class="eyebrow">Saved branch comparison</h3><button class="btn ghost" data-compare-close type="button">Close</button></div><p class="muted" data-compare-summary role="status" aria-live="polite"></p><div class="row branch-compare-actions"><button class="btn ghost" data-compare-jump type="button" disabled>Go to first divergence</button></div><div data-compare-detail hidden><div class="branch-state"><div><h4 class="eyebrow">Saved branch state</h4><pre data-compare-saved-state></pre></div><div><h4 class="eyebrow">Current state</h4><pre data-compare-current-state></pre></div></div></div><div class="comparison" data-compare-table></div></section><details class="regression-tools" data-regression><summary>Export runnable regression</summary><div class="row"><label>Assertion step <input data-regression-step type="number" min="0" step="1" value="0"></label><button class="btn ghost" data-regression-capture type="button">Capture step</button><button class="btn ghost" data-regression-export type="button" disabled>Export Node test</button></div><p class="muted" data-regression-status role="status"></p><pre class="trace-preview" data-regression-preview hidden></pre></details><details class="parity-lab" data-parity><summary>Input parity lab</summary><p class="muted" data-parity-help></p><div class="row"><button class="btn ghost" data-parity-baseline type="button">Use current state as baseline</button><button class="btn ghost" data-parity-clear type="button">Clear recordings</button></div><div class="row" role="group" aria-label="Record equivalent input path"><button class="btn ghost" data-parity-record="keyboard" type="button">Record keyboard</button><button class="btn ghost" data-parity-record="pointer" type="button">Record click/tap</button><button class="btn ghost" data-parity-record="touch-physical" type="button">Record touch (physical)</button><button class="btn ghost" data-parity-record="touch-emulated" type="button">Record touch (emulated)</button><button class="btn ghost" data-parity-stop type="button" disabled>Stop</button></div><p class="muted" data-parity-status role="status"></p><p class="muted">Touch note: browsers cannot prove physical touch. Use the physical label only on real touch hardware; label DevTools, CDP or synthetic touch as emulated.</p><div class="comparison" data-parity-table></div></details><pre data-states class="trace-preview" hidden></pre>';
+  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><button class="btn ghost" data-compare disabled>Compare saved branch</button><label class="btn ghost">Preview replay<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace>Inspect replay states</button></div><label class="row scrub"><span>History</span><input type="range" min="0" max="0" value="0" step="1" data-scrub aria-label="Scrub through your action history"><output data-scrub-out>0 of 0</output></label><p data-status class="muted" role="status"></p><section class="branch-compare" data-compare-panel aria-label="Saved branch comparison" tabindex="-1" hidden><div class="between"><h3 class="eyebrow">Saved branch comparison</h3><button class="btn ghost" data-compare-close type="button">Close</button></div><p class="muted" data-compare-summary role="status" aria-live="polite"></p><div class="row branch-compare-actions"><button class="btn ghost" data-compare-jump type="button" disabled>Go to first divergence</button></div><div data-compare-detail hidden><div class="branch-state"><div><h4 class="eyebrow">Saved branch state</h4><pre data-compare-saved-state></pre></div><div><h4 class="eyebrow">Current state</h4><pre data-compare-current-state></pre></div></div></div><div class="comparison" data-compare-table></div></section><details class="regression-tools" data-regression><summary>Export runnable regression</summary><div class="row"><label>Assertion step <input data-regression-step type="number" min="0" step="1" value="0"></label><button class="btn ghost" data-regression-capture type="button">Capture step</button><button class="btn ghost" data-regression-export type="button" disabled>Export Node test</button></div><p class="muted" data-regression-status role="status"></p><pre class="trace-preview" data-regression-preview hidden></pre></details><details class="parity-lab" data-parity><summary>Input parity lab</summary><p class="muted" data-parity-help></p><div class="row"><button class="btn ghost" data-parity-baseline type="button">Use current state as baseline</button><button class="btn ghost" data-parity-clear type="button">Clear recordings</button></div><div class="row" role="group" aria-label="Record equivalent input path"><button class="btn ghost" data-parity-record="keyboard" type="button">Record keyboard</button><button class="btn ghost" data-parity-record="pointer" type="button">Record click/tap</button><button class="btn ghost" data-parity-record="touch-physical" type="button">Record touch (physical)</button><button class="btn ghost" data-parity-record="touch-emulated" type="button">Record touch (emulated)</button><button class="btn ghost" data-parity-stop type="button" disabled>Stop</button></div><p class="muted" data-parity-status role="status"></p><p class="muted">Touch note: browsers cannot prove physical touch. Use the physical label only on real touch hardware; label DevTools, CDP or synthetic touch as emulated.</p><div class="comparison" data-parity-table></div></details><details class="replay-tools" data-replay tabindex="-1"><summary>Versioned replay</summary><div class="row"><button class="btn ghost" data-replay-export type="button">Export versioned replay</button><button class="btn ghost" data-replay-apply type="button" disabled>Apply preview</button><button class="btn ghost" data-replay-cancel type="button" disabled>Cancel</button></div><p class="muted" data-replay-status role="status">No replay selected. Choose “Preview replay” to inspect a legacy or versioned replay before applying it.</p><div data-replay-preview hidden><p class="muted" data-replay-summary></p><pre class="trace-preview" data-replay-state></pre></div></details><pre data-states class="trace-preview" hidden></pre>';
   host.append(root);
   instrument(engine, trace, key.includes('hero') ? 'Hero Trials' : key.includes('science') ? 'Science Playground' : 'app');
   const shared=document.createElement('section');shared.className='engine-tools shared-prefs';
@@ -393,9 +394,48 @@ export function attachReplayTools(engine, {key, host}) {
   root.querySelector('[data-trace]').addEventListener('click',()=>{
     const box=root.querySelector('[data-states]');box.hidden=!box.hidden;box.textContent=JSON.stringify(engine.trace(),null,2);
   });
+  const replayBox=root.querySelector('[data-replay]'),replayStatus=root.querySelector('[data-replay-status]'),replayPreview=root.querySelector('[data-replay-preview]'),replaySummary=root.querySelector('[data-replay-summary]'),replayState=root.querySelector('[data-replay-state]'),replayApply=root.querySelector('[data-replay-apply]'),replayCancel=root.querySelector('[data-replay-cancel]'),replayExport=root.querySelector('[data-replay-export]');
+  const replayApp=replayAppFor(key);
+  let pendingReplay=null;
+  const showReplayError=message=>{
+    pendingReplay=null;replayApply.disabled=true;replayCancel.disabled=false;replayPreview.hidden=false;replaySummary.textContent='No compatible replay.';replayState.textContent='No state preview available.';
+    replayStatus.textContent='Replay error: '+message;replayBox.open=true;replayBox.focus();
+  };
+  const renderReplayPreview=preview=>{
+    replayPreview.hidden=false;
+    replaySummary.textContent='Version '+preview.fromVersion+' → '+preview.toVersion+' · '+replayAppLabel(preview.app)+' · '+preview.eventCount+' events · migrations: '+(preview.migrations.length?preview.migrations.map(step=>step.from+'→'+step.to).join(', '):'none');
+    replayState.textContent=formatState(preview.state);
+    replayStatus.textContent='Preview ready. No state has changed; choose Apply preview to commit.';
+    replayApply.disabled=false;replayCancel.disabled=false;replayBox.open=true;replayApply.focus();
+  };
+  replayExport.addEventListener('click',()=>{
+    try{download('touchcore-'+replayApp+'-replay.json',createReplay(engine,{app:replayApp}));replayStatus.textContent='Versioned replay exported (format touchcore-replay, version 2).';}
+    catch(error){replayStatus.textContent='Export failed: '+error.message;}
+  });
+  replayApply.addEventListener('click',()=>{
+    if(!pendingReplay){replayStatus.textContent='No replay preview to apply. Choose “Preview replay” first.';return;}
+    const result=applyReplay(pendingReplay,engine,{app:replayApp});
+    if(result.status==='applied'){
+      pendingReplay=null;replayApply.disabled=true;replayCancel.disabled=false;replayPreview.hidden=false;
+      replaySummary.textContent='Applied '+result.eventCount+' events from version '+result.fromVersion+'.';
+      replayState.textContent=formatState(result.state);
+      replayStatus.textContent='Replay applied atomically. The app now matches the preview.';
+      toast('Replay applied.');
+    }else showReplayError(result.error);
+  });
+  replayCancel.addEventListener('click',()=>{
+    pendingReplay=null;replayApply.disabled=true;replayCancel.disabled=true;replayPreview.hidden=true;
+    replayStatus.textContent='Replay preview dismissed. No state changed.';
+  });
   root.querySelector('[data-import]').addEventListener('change',async e=>{
-    try{const file=e.target.files[0];if(!file)return;if(file.size>500000)throw new Error('Maximum replay size is 500 KB.');engine.import(JSON.parse(await file.text()));toast('Event replay verified and restored.');}
-    catch(error){toast('Import rejected: '+error.message);}finally{e.target.value='';}
+    try{
+      const file=e.target.files[0];if(!file)return;if(file.size>500000)throw new Error('Maximum replay size is 500 KB.');
+      const parsed=JSON.parse(await file.text());
+      const preview=previewReplay(parsed,engine,{app:replayApp});
+      if(preview.status==='compatible'){pendingReplay=parsed;renderReplayPreview(preview);toast('Replay preview ready. No state changed.');}
+      else showReplayError(preview.error);
+    }catch(error){showReplayError(error.message);}
+    finally{e.target.value='';}
   });
   const scrub=root.querySelector('[data-scrub]'),scrubOut=root.querySelector('[data-scrub-out]');
   scrub.addEventListener('input',()=>{try{engine.seek(Number(scrub.value));}catch(error){toast('Could not move: '+error.message);}});

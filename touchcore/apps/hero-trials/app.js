@@ -7,6 +7,7 @@ import {initial,moveHero,LEVELS,wraithTiles,validateHeroEvent} from './game.js';
 import {computeEpilogue} from './epilogue.js';
 import {hintFor} from './solver.js';
 import {$,download} from '../../../shared/common.js';
+import {createReplay} from '../../core/replay-migrations.js';
 import {registerCues,playCue,installAudioToggle} from '../../../shared/audio-cues.js';
 const engine=createEngine({initialState:initial,reducer:moveHero,validate:validateHeroEvent});
 registerCues({step:'assets/audio/step.ogg',rune:'assets/audio/rune.ogg',hurt:'assets/audio/hurt.ogg',block:'assets/audio/block.ogg',summon:'assets/audio/summon.ogg',focus:'assets/audio/focus.ogg',victory:'assets/audio/victory.ogg',defeat:'assets/audio/defeat.ogg',gate:'assets/audio/gate.ogg'});
@@ -36,7 +37,7 @@ $('#hint').addEventListener('click',()=>{let p=$('#hintText');if(!p){p=document.
   if(target)target.classList.add('hint-active');});
 $('#next').addEventListener('click',()=>cueDispatch('NEXT'));
 $('#undo').addEventListener('click',()=>engine.undo());$('#reset').addEventListener('click',()=>{const previous=engine.export();undoable('Session reset',()=>engine.import(previous));engine.reset();});
-$('#export').addEventListener('click',()=>download('touchcore-hero-trials-events.json',engine.export()));
+$('#export').addEventListener('click',()=>download('touchcore-hero-trials-replay.json',createReplay(engine,{app:'hero-trials'})));
 engine.subscribe((s,count)=>{
  const L=LEVELS[s.level??0],{w:W,h:H,walls,runes,traps,goal}=L,wt=wraithTiles(L,s.wraithIdx||[]);board.style.gridTemplateColumns=`repeat(${W},1fr)`;board.setAttribute('aria-label',`${W} by ${H} crypt puzzle grid`);
  const tiles=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const id=`${x},${y}`,isHero=s.x===x&&s.y===y,type=walls.includes(id)?'wall':id===goal?'portal':runes.includes(id)&&!s.runestones.includes(id)?'rune':traps.includes(id)?'trap':wt.includes(id)?'wraith':'';

@@ -23,6 +23,8 @@ These are author-prepared handoff tasks, not a record of Kiro execution.
   Shared toolbar capture at a timeline step, real reducer/validator imports, passing and deliberately failing first-step diagnostics, and child-process execution tests for both apps.
 - [x] Add the input parity lab (Dec 2).
   Records real keyboard, click/tap and explicitly labelled physical/emulated touch actions from one baseline; compares semantic events and final state with first-mismatch reporting for both apps.
+- [x] Add versioned replays with legacy import and preview (Dec 2).
+  Explicit format/version envelopes, bounded pure 0->1->2 migrations, app-scoped compatibility, isolated preview, atomic apply and no mutation on error for both apps.
 - [ ] Run live-origin cross-browser and real-device acceptance tests.
 - [ ] Collect real user feedback and improve the primary workflow.
 - [ ] Finish independent category demo, source packaging and submission materials.
