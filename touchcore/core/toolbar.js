@@ -3,68 +3,11 @@ import {prefs} from './prefs.js';
 import {createTrace, instrument} from './inspector.js';
 import {buildRegressionTest, captureRegressionStep, regressionAppFor} from './regression-export.js';
 import {createReplay, previewReplay, applyReplay, replayAppFor, replayAppLabel} from './replay-migrations.js';
+import {sameValue} from './state-equality.js';
+import {parseScenarioPack, runScenarioCase, MAX_PACK_BYTES} from './scenario-packs.js';
+import {getMidnightDrillPack, midnightDrillJson} from '../midnight-drill-pack.js';
 
 export const trace = createTrace();
-
-const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
-
-const objectTag = value => Object.prototype.toString.call(value);
-
-/**
- * Structural equality for structured-cloneable state. JSON-like objects are
- * compared by key; built-ins that JSON would flatten (Date, Map, Set, RegExp,
- * binary views, wrappers) are compared by their actual value. The two WeakMaps
- * enforce a one-to-one object mapping, so cycles and aliasing are handled too.
- */
-function sameValue(a, b, seen = new WeakMap(), reverse = new WeakMap()) {
-  if (Object.is(a, b)) return true;
-  if (typeof a !== typeof b || a === null || b === null || typeof a !== 'object') return false;
-  if (seen.get(a) === b) return true;
-  if (seen.has(a) || reverse.has(b)) return false;
-  seen.set(a, b);
-  reverse.set(b, a);
-  const tag = objectTag(a);
-  if (tag !== objectTag(b)) return false;
-  if (Array.isArray(a)) {
-    if (a.length !== b.length) return false;
-    return a.every((value, index) => sameValue(value, b[index], seen, reverse));
-  }
-  if (tag === '[object Date]') return Object.is(a.getTime(), b.getTime());
-  if (tag === '[object RegExp]') return a.source === b.source && a.flags === b.flags && a.lastIndex === b.lastIndex;
-  if (tag === '[object Map]') {
-    if (a.size !== b.size) return false;
-    const aEntries = [...a.entries()], bEntries = [...b.entries()];
-    return aEntries.every(([key, value], index) => sameValue(key, bEntries[index][0], seen, reverse) && sameValue(value, bEntries[index][1], seen, reverse));
-  }
-  if (tag === '[object Set]') {
-    if (a.size !== b.size) return false;
-    const aValues = [...a.values()], bValues = [...b.values()];
-    return aValues.every((value, index) => sameValue(value, bValues[index], seen, reverse));
-  }
-  if (tag === '[object ArrayBuffer]' || tag === '[object SharedArrayBuffer]') {
-    const aBytes = new Uint8Array(a), bBytes = new Uint8Array(b);
-    if (aBytes.length !== bBytes.length) return false;
-    return aBytes.every((byte, index) => byte === bBytes[index]);
-  }
-  if (tag === '[object DataView]') {
-    if (a.byteLength !== b.byteLength) return false;
-    const aBytes = new Uint8Array(a.buffer, a.byteOffset, a.byteLength), bBytes = new Uint8Array(b.buffer, b.byteOffset, b.byteLength);
-    return aBytes.every((byte, index) => byte === bBytes[index]);
-  }
-  if (tag === '[object Number]' || tag === '[object String]' || tag === '[object Boolean]' || tag === '[object BigInt]') {
-    return Object.is(a.valueOf(), b.valueOf());
-  }
-  if (tag === '[object Error]') return a.name === b.name && a.message === b.message;
-  if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView(a)) {
-    if (a.length !== b.length) return false;
-    for (let index = 0; index < a.length; index++) if (!Object.is(a[index], b[index])) return false;
-    return true;
-  }
-  const aKeys = Object.keys(a);
-  const bKeys = Object.keys(b);
-  if (aKeys.length !== bKeys.length) return false;
-  return aKeys.every(key => hasOwn(b, key) && sameValue(a[key], b[key], seen, reverse));
-}
 
 function traceEntries(value, label) {
   if (!Array.isArray(value)) throw new TypeError(label + ' must be an array of trace entries.');
@@ -219,9 +162,9 @@ function formatState(value) {
 }
 
 /** Optional DOM adapter. The event runtime itself has no browser dependency. */
-export function attachReplayTools(engine, {key, host}) {
+export function attachReplayTools(engine, {key, host, scenario = null}) {
   const root=document.createElement('section');root.className='engine-tools';
-  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><button class="btn ghost" data-compare disabled>Compare saved branch</button><label class="btn ghost">Preview replay<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace>Inspect replay states</button></div><label class="row scrub"><span>History</span><input type="range" min="0" max="0" value="0" step="1" data-scrub aria-label="Scrub through your action history"><output data-scrub-out>0 of 0</output></label><p data-status class="muted" role="status"></p><section class="branch-compare" data-compare-panel aria-label="Saved branch comparison" tabindex="-1" hidden><div class="between"><h3 class="eyebrow">Saved branch comparison</h3><button class="btn ghost" data-compare-close type="button">Close</button></div><p class="muted" data-compare-summary role="status" aria-live="polite"></p><div class="row branch-compare-actions"><button class="btn ghost" data-compare-jump type="button" disabled>Go to first divergence</button></div><div data-compare-detail hidden><div class="branch-state"><div><h4 class="eyebrow">Saved branch state</h4><pre data-compare-saved-state></pre></div><div><h4 class="eyebrow">Current state</h4><pre data-compare-current-state></pre></div></div></div><div class="comparison" data-compare-table></div></section><details class="regression-tools" data-regression><summary>Export runnable regression</summary><div class="row"><label>Assertion step <input data-regression-step type="number" min="0" step="1" value="0"></label><button class="btn ghost" data-regression-capture type="button">Capture step</button><button class="btn ghost" data-regression-export type="button" disabled>Export Node test</button></div><p class="muted" data-regression-status role="status"></p><pre class="trace-preview" data-regression-preview hidden></pre></details><details class="parity-lab" data-parity><summary>Input parity lab</summary><p class="muted" data-parity-help></p><div class="row"><button class="btn ghost" data-parity-baseline type="button">Use current state as baseline</button><button class="btn ghost" data-parity-clear type="button">Clear recordings</button></div><div class="row" role="group" aria-label="Record equivalent input path"><button class="btn ghost" data-parity-record="keyboard" type="button">Record keyboard</button><button class="btn ghost" data-parity-record="pointer" type="button">Record click/tap</button><button class="btn ghost" data-parity-record="touch-physical" type="button">Record touch (physical)</button><button class="btn ghost" data-parity-record="touch-emulated" type="button">Record touch (emulated)</button><button class="btn ghost" data-parity-stop type="button" disabled>Stop</button></div><p class="muted" data-parity-status role="status"></p><p class="muted">Touch note: browsers cannot prove physical touch. Use the physical label only on real touch hardware; label DevTools, CDP or synthetic touch as emulated.</p><div class="comparison" data-parity-table></div></details><details class="replay-tools" data-replay tabindex="-1"><summary>Versioned replay</summary><div class="row"><button class="btn ghost" data-replay-export type="button">Export versioned replay</button><button class="btn ghost" data-replay-apply type="button" disabled>Apply preview</button><button class="btn ghost" data-replay-cancel type="button" disabled>Cancel</button></div><p class="muted" data-replay-status role="status">No replay selected. Choose “Preview replay” to inspect a legacy or versioned replay before applying it.</p><div data-replay-preview hidden><p class="muted" data-replay-summary></p><pre class="trace-preview" data-replay-state></pre></div></details><pre data-states class="trace-preview" hidden></pre>';
+  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><button class="btn ghost" data-compare disabled>Compare saved branch</button><label class="btn ghost">Preview replay<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace>Inspect replay states</button></div><label class="row scrub"><span>History</span><input type="range" min="0" max="0" value="0" step="1" data-scrub aria-label="Scrub through your action history"><output data-scrub-out>0 of 0</output></label><p data-status class="muted" role="status"></p><section class="branch-compare" data-compare-panel aria-label="Saved branch comparison" tabindex="-1" hidden><div class="between"><h3 class="eyebrow">Saved branch comparison</h3><button class="btn ghost" data-compare-close type="button">Close</button></div><p class="muted" data-compare-summary role="status" aria-live="polite"></p><div class="row branch-compare-actions"><button class="btn ghost" data-compare-jump type="button" disabled>Go to first divergence</button></div><div data-compare-detail hidden><div class="branch-state"><div><h4 class="eyebrow">Saved branch state</h4><pre data-compare-saved-state></pre></div><div><h4 class="eyebrow">Current state</h4><pre data-compare-current-state></pre></div></div></div><div class="comparison" data-compare-table></div></section><details class="regression-tools" data-regression><summary>Export runnable regression</summary><div class="row"><label>Assertion step <input data-regression-step type="number" min="0" step="1" value="0"></label><button class="btn ghost" data-regression-capture type="button">Capture step</button><button class="btn ghost" data-regression-export type="button" disabled>Export Node test</button></div><p class="muted" data-regression-status role="status"></p><pre class="trace-preview" data-regression-preview hidden></pre></details><details class="parity-lab" data-parity><summary>Input parity lab</summary><p class="muted" data-parity-help></p><div class="row"><button class="btn ghost" data-parity-baseline type="button">Use current state as baseline</button><button class="btn ghost" data-parity-clear type="button">Clear recordings</button></div><div class="row" role="group" aria-label="Record equivalent input path"><button class="btn ghost" data-parity-record="keyboard" type="button">Record keyboard</button><button class="btn ghost" data-parity-record="pointer" type="button">Record click/tap</button><button class="btn ghost" data-parity-record="touch-physical" type="button">Record touch (physical)</button><button class="btn ghost" data-parity-record="touch-emulated" type="button">Record touch (emulated)</button><button class="btn ghost" data-parity-stop type="button" disabled>Stop</button></div><p class="muted" data-parity-status role="status"></p><p class="muted">Touch note: browsers cannot prove physical touch. Use the physical label only on real touch hardware; label DevTools, CDP or synthetic touch as emulated.</p><div class="comparison" data-parity-table></div></details><details class="replay-tools" data-replay tabindex="-1"><summary>Versioned replay</summary><div class="row"><button class="btn ghost" data-replay-export type="button">Export versioned replay</button><button class="btn ghost" data-replay-apply type="button" disabled>Apply preview</button><button class="btn ghost" data-replay-cancel type="button" disabled>Cancel</button></div><p class="muted" data-replay-status role="status">No replay selected. Choose “Preview replay” to inspect a legacy or versioned replay before applying it.</p><div data-replay-preview hidden><p class="muted" data-replay-summary></p><pre class="trace-preview" data-replay-state></pre></div></details><details class="midnight-drill" data-drill><summary>Midnight Drill</summary><p class="muted" data-drill-intro>One portable scenario pack, two apps. Run the built-in crypt ward and probe calibration cases, or open the same JSON file in either app.</p><div class="row"><button class="btn ghost" data-drill-run type="button">Run built-in pack</button><button class="btn ghost" data-drill-download type="button">Download pack</button><button class="btn ghost" data-drill-demo type="button">Run deliberate mismatch demo</button><label class="btn ghost">Open scenario pack<input aria-label="Open scenario pack file" data-drill-file type="file" accept=".json,application/json" hidden></label></div><p class="muted" data-drill-status role="status">Built-in pack ready. No setup needed.</p><div data-drill-result hidden><h4 data-drill-title></h4><p class="muted" data-drill-backstory></p><p data-drill-verdict></p><div class="drill-states" data-drill-states hidden><div><h5 class="eyebrow">Expected</h5><pre data-drill-expected></pre></div><div><h5 class="eyebrow">Actual</h5><pre data-drill-actual></pre></div></div><p class="muted" data-drill-live></p></div></details><pre data-states class="trace-preview" hidden></pre>';
   host.append(root);
   instrument(engine, trace, key.includes('hero') ? 'Hero Trials' : key.includes('science') ? 'Science Playground' : 'app');
   const shared=document.createElement('section');shared.className='engine-tools shared-prefs';
@@ -374,6 +317,54 @@ export function attachReplayTools(engine, {key, host}) {
     const label=parityRecording.label;
     parityRecording=null;parityStop.disabled=true;setParityRecordingButtons(false);
     renderParity(events.length?'':label+' recorded no semantic events. Perform an app action while recording.');
+  });
+  const drillBox=root.querySelector('[data-drill]'),drillStatus=root.querySelector('[data-drill-status]'),drillResult=root.querySelector('[data-drill-result]'),drillTitle=root.querySelector('[data-drill-title]'),drillBackstory=root.querySelector('[data-drill-backstory]'),drillVerdict=root.querySelector('[data-drill-verdict]'),drillStates=root.querySelector('[data-drill-states]'),drillExpected=root.querySelector('[data-drill-expected]'),drillActual=root.querySelector('[data-drill-actual]'),drillLive=root.querySelector('[data-drill-live]'),drillFile=root.querySelector('[data-drill-file]');
+  const drillAdapter=scenario&&typeof scenario.id==='string'?scenario:null;
+  if(!drillAdapter)drillBox.hidden=true;
+  const showDrillResult=(result,label='')=>{
+    drillResult.hidden=false;
+    drillTitle.textContent=result.title||'Midnight Drill';
+    drillBackstory.textContent=result.backstory||'';
+    const message=result.message||result.error||'Drill failed.';
+    drillVerdict.textContent=(label?label+' ':'')+message;
+    if(result.status==='mismatch'&&result.firstMismatch){
+      drillStates.hidden=false;
+      drillExpected.textContent=formatState(result.firstMismatch.expected);
+      drillActual.textContent=formatState(result.firstMismatch.actual);
+    }else{
+      drillStates.hidden=true;drillExpected.textContent='';drillActual.textContent='';
+    }
+    drillLive.textContent=result.liveNote||'';
+    drillStatus.textContent=result.status==='success'?'Drill passed: actual states match.':result.status==='mismatch'?'Drill found a mismatch at step '+result.firstMismatch.step+'.':'Drill could not run.';
+  };
+  const runDrill=(pack,{demo=false,label=''}={})=>{
+    const beforeState=engine.getState(),beforeEvents=engine.getEvents();
+    const result=runScenarioCase(pack,{id:drillAdapter.id,initialState:drillAdapter.initialState,reducer:drillAdapter.reducer,validate:drillAdapter.validate},{deliberateMismatch:demo});
+    const untouched=sameValue(beforeState,engine.getState())&&sameValue(beforeEvents,engine.getEvents());
+    result.liveNote=untouched?'Live state and history verified untouched.':'Warning: live state or history changed.';
+    result.liveUntouched=untouched;
+    showDrillResult(result,label);
+    return result;
+  };
+  root.querySelector('[data-drill-run]').addEventListener('click',()=>{
+    try{runDrill(getMidnightDrillPack());}catch(error){drillStatus.textContent='Built-in pack error: '+error.message;}
+  });
+  root.querySelector('[data-drill-demo]').addEventListener('click',()=>{
+    try{runDrill(getMidnightDrillPack(),{demo:true,label:'Deliberate expectation mismatch (demo):'});}catch(error){drillStatus.textContent='Built-in pack error: '+error.message;}
+  });
+  root.querySelector('[data-drill-download]').addEventListener('click',()=>{
+    try{download('touchcore-midnight-drill.json',midnightDrillJson(),'application/json');drillStatus.textContent='Pack downloaded. Open this same file in either app.';}
+    catch(error){drillStatus.textContent='Pack export failed: '+error.message;}
+  });
+  drillFile.addEventListener('change',async e=>{
+    try{
+      const file=e.target.files[0];if(!file)return;
+      if(file.size>MAX_PACK_BYTES){drillStatus.textContent='Pack exceeds the 64 KB limit.';drillResult.hidden=true;return;}
+      const parsed=parseScenarioPack(await file.text());
+      if(!parsed.ok){drillStatus.textContent='Pack rejected: '+parsed.error;drillResult.hidden=true;return;}
+      runDrill(parsed.pack);
+    }catch(error){drillStatus.textContent='Pack rejected: '+error.message;drillResult.hidden=true;}
+    finally{e.target.value='';}
   });
   root.querySelector('[data-redo]').addEventListener('click',()=>{if(!engine.redo())toast('No action to redo.');});
   root.querySelector('[data-fork]').addEventListener('click',()=>{

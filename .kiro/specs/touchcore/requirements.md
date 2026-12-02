@@ -9,6 +9,6 @@ Goal: Provide one tiny input/state runtime driving two genuinely distinct applic
 - **R2.** When the user swipes or presses an arrow key in Hero Trials, semantic movement actions update the game without changing the shared engine.
 - **R3.** When the user drags a probe or changes controls in Science Playground, the same engine records the experiment and lets the user undo.
 - **R4.** When an action history is replayed, it yields the same final state for the same reducer and input actions.
-- **R5.** The repository contains separate folders for Hero Trials and Science Playground, both importing the exact same core JavaScript file.
+- **R6.** A portable scenario pack drives either app from the same versioned JSON file, using the real app initial state, reducer and validator in an isolated engine, with a built-in Midnight Drill case, bounded actions, explicit mismatch diagnostics and no live-state mutation.
 
 Original work only. Public-source research must be attributed. Documentation should distinguish shipped implementation from planned Kiro work.

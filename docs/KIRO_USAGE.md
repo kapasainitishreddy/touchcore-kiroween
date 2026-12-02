@@ -118,6 +118,30 @@ Exact checks run for this feature:
 
 Credit: Kiro Web with Amazon Ergo only. Web search/fetch was used for the primary-source checks above; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
 
+### Midnight Drill portable scenario pack (Dec 2, Kiro Web + Amazon Ergo)
+One shared, versioned JSON contract (`touchcore-scenario-pack` v1) now drives both apps. The same pack contains a Hero Trials case and a Science Playground case; opening it in either app selects only that app's case and runs it in an isolated `createEngine` built from the app's real `initialState`, reducer and validator. App IDs come from the existing `REGRESSION_APPS` registry, so there is no second app registry. The live engine is never passed to the runner. The shared toolbar exposes Run built-in pack, Download pack, Run deliberate mismatch demo, and Open scenario pack, with a result view showing success or actual-versus-expected state at the first mismatching step and an explicit "Live state and history verified untouched" check.
+
+The built-in pack needs no setup and is generated/downloaded from the same validated object the runner uses. Hero's keeper walks the eastern ward, wakes the moon rune, focuses and raises a guardian; Science's overnight technician nudges the probe to distance 5, sets mass 6 and records the calibration. Both paths are achievable and use the real reducers. The deliberate demo changes only the expected state, leaving actions unchanged, so the real first-mismatch diagnostic runs.
+
+Contract and safety bounds: 64 KB file/JSON limit, 1-8 cases, at most 25 actions per case, expected state for every step including step 0, one case per app, safe JSON keys only, and no `eval`, `new Function`, runtime packages or imported-code execution. Malformed, oversized, missing-case and wrong-app packs are rejected before the runner touches anything; the runner is isolated and the UI verifies live state and event history are unchanged.
+
+Primary sources and concrete decisions:
+- David Harel, *Statecharts: A Visual Formalism for Complex Systems* (1987): https://www.weizmann.ac.il/math/harel/sites/math.harel/files/users/user50/Statecharts.pdf (verified through search records; direct fetch returned 403). Decision: model a drill as explicit transitions with an observable expected state at every step, rather than a single final assertion. No statechart runtime adopted.
+- Elm, *Buttons* and *The Elm Architecture*: https://guide.elm-lang.org/architecture/buttons and https://guide.elm-lang.org/architecture/ (verified through Elm guide search records; direct fetch returned 403). Decision: pack actions are messages, the app reducer is the update function, and the runner only renders the outcome; no Elm code or runtime adopted.
+- Playwright: https://playwright.dev/docs/input and https://playwright.dev/docs/api/class-touchscreen (verified through Playwright search records). Decision: parameterized browser acceptance runs the same contract in both apps. Playwright is Apache-2.0 (https://github.com/microsoft/playwright/blob/main/LICENSE), is not bundled, and no Playwright code was copied.
+- Impulse Kit: https://devpost.com/software/impulse-kit (verified through Devpost search records). Presentation reference only: one skeleton with different themes. No code, assets or design files were reused.
+
+Exact checks run for this feature:
+- `node --test tests/touchcore-scenario-packs.test.mjs`: 14 tests, 14 pass, 0 fail.
+- `npm test`: 262 tests, 262 pass, 0 fail.
+- `npm run build`: "Built TouchCore into public/".
+- `git diff --check`: clean.
+- Coverage: built-in validation and download parity, both real reducers, per-app case selection, deliberate mismatch with unchanged actions, live state/history isolation, malformed/oversized/missing/wrong-app rejection, action/case bounds, safe keys, no dynamic execution, offline cache entries and shared app adapters.
+- A parameterized Playwright acceptance spec exists at `tests/browser/touchcore-midnight-drill.spec.mjs` (built-in, export/reopen, mismatch and untouched live state in both apps). It was not executed in this sandbox because no browser or Playwright runtime is available; see the browser blocker below.
+- Commit: see the Midnight Drill commit on `feat/midnight-drill` (exact hash in the session report).
+
+Credit: Kiro Web with Amazon Ergo only. Web search/fetch was used for the primary-source checks above; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
+
 ### Single-action export regression fix (Dec 2, Kiro Web + Amazon Ergo)
 Browser acceptance at commit `1457040` found a real regression: after one Hero move, Capture step succeeded but Export Node test reported "Assertion step is outside the recorded trace." Root cause: the toolbar stored the capture as `step`, while `buildRegressionTest` destructures `assertionStep`, so every UI export passed `undefined`. Both apps share the toolbar, so both were affected. The service-worker cache was bumped to `touchcore-04e5793dd73c43` so cache-first offline clients receive the fixed toolbar.
 
@@ -137,13 +161,14 @@ Real-browser UI tests were requested for all three workflows. They could not be 
 - The Playwright power's browser backend refused `http://127.0.0.1:8123` and `http://169.254.255.194:8124`; `http://host.docker.internal:8124` returned 403.
 - `browser_run_code_unsafe` and `browser_evaluate` returned schema errors (`tool_id` required), and a local data-URL harness could not be transferred reliably through the browser tool's URL argument.
 - No Chromium/Firefox binary is installed, and `npm view playwright` is blocked by registry policy (403).
-What did run: real child-process execution of the exported Hero and Science tests (passing and deliberately failing paths), reducer-level parity tests, migration/preview/atomic-apply tests, accessibility/offline source contracts, the full suite and the build. A runnable Playwright spec now exists at `tests/browser/touchcore-regression-export.spec.mjs`, but it could not be executed in this sandbox for the reasons above.
+What did run: real child-process execution of the exported Hero and Science tests (passing and deliberately failing paths), reducer-level parity tests, migration/preview/atomic-apply tests, accessibility/offline source contracts, the full suite and the build. A runnable Playwright spec now exists at `tests/browser/touchcore-regression-export.spec.mjs`, and a parameterized Midnight Drill acceptance spec exists at `tests/browser/touchcore-midnight-drill.spec.mjs`, but neither could be executed in this sandbox for the reasons above.
 
 Final checks on `feat/compare-saved-branch`:
 - `node --test tests/touchcore-regression-export.test.mjs`: 9 tests, 9 pass, 0 fail.
 - `node --test tests/touchcore-parity-lab.test.mjs`: 11 tests, 11 pass, 0 fail.
 - `node --test tests/touchcore-replay-migrations.test.mjs`: 11 tests, 11 pass, 0 fail.
-- `npm test`: 248 tests, 248 pass, 0 fail.
+- `node --test tests/touchcore-scenario-packs.test.mjs`: 14 tests, 14 pass, 0 fail.
+- `npm test`: 262 tests, 262 pass, 0 fail.
 - `npm run build`: "Built TouchCore into public/".
 - `git diff --check`: clean.
 - Commits in order: `91ab45e` (replay to runnable regression), `4b487fc` (input parity lab), `68cfec2` (versioned replays).

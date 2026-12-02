@@ -41,3 +41,11 @@ body{overflow-wrap:anywhere}.btn{min-height:44px}.row,.between{flex-wrap:wrap}bu
 .replay-tools summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 .replay-tools .row{margin-top:8px}
 .replay-tools .trace-preview{margin-top:8px}
+
+/* Midnight Drill portable scenario pack (shared replay tools) */
+.midnight-drill{margin:12px 0;padding:12px 0;border-top:1px solid #8884}
+.midnight-drill summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.midnight-drill .row{margin-top:8px}
+.midnight-drill .drill-states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.midnight-drill pre{max-height:200px;overflow:auto;white-space:pre-wrap;font-size:11px;padding:8px;border:1px solid #8884}
+@media(max-width:560px){.midnight-drill .drill-states{grid-template-columns:1fr}}

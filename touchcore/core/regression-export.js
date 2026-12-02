@@ -5,6 +5,7 @@
  */
 export const REGRESSION_APPS = Object.freeze({
   hero: {
+    appId: 'hero-trials',
     label: 'Hero Trials',
     module: '../touchcore/apps/hero-trials/game.js',
     initial: 'initial',
@@ -12,6 +13,7 @@ export const REGRESSION_APPS = Object.freeze({
     validate: 'validateHeroEvent'
   },
   science: {
+    appId: 'science-playground',
     label: 'Science Playground',
     module: '../touchcore/apps/science-playground/lab.js',
     initial: 'initial',

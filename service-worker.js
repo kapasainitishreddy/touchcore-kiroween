@@ -1,5 +1,5 @@
 /* TouchCore: public assets only. Personal documents never enter this cache. */
-const CACHE="touchcore-04e5793dd73c43",PREFIX="touchcore-";
+const CACHE="touchcore-04e5793dd73c44",PREFIX="touchcore-";
 const FILES=[
   "ATTRIBUTION.md",
   "MEDIA_REVIEW.json",
@@ -51,11 +51,15 @@ const FILES=[
   "touchcore/apps/science-playground/theme.css",
   "touchcore/core/engine.js",
   "touchcore/core/inspector.js",
+  "touchcore/core/midnight-drill-pack.js",
   "touchcore/core/prefs.js",
   "touchcore/core/regression-export.js",
   "touchcore/core/replay-migrations.js",
+  "touchcore/core/scenario-packs.js",
+  "touchcore/core/state-equality.js",
   "touchcore/core/toolbar.js",
   "touchcore/index.html",
+  "touchcore/midnight-drill-pack.js",
   "touchcore/overview.css",
   "touchcore/polish.css",
   "touchcore/recipes/approval-ledger/app.js",

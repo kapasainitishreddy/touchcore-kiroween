@@ -27,6 +27,8 @@ These are author-prepared handoff tasks, not a record of Kiro execution.
   Explicit format/version envelopes, bounded pure 0->1->2 migrations, app-scoped compatibility, isolated preview, atomic apply and no mutation on error for both apps.
 - [x] Fix the single-action regression export UI path (Dec 2).
   Capture now uses the exporter's `assertionStep` contract; exact one-action Hero and Science capture/export tests execute generated tests, and a runnable Playwright spec is included for browser-capable environments.
+- [x] Add the Midnight Drill portable scenario pack (Dec 2).
+  Versioned JSON contract, bounded pure validation/migration-free runner over the existing engine, built-in two-app pack with golden states, isolated run, first-mismatch diagnostic, deliberate expectation demo, live state/history proof, download/reopen workflow, model tests and a parameterized Playwright spec.
 - [ ] Run live-origin cross-browser and real-device acceptance tests.
   Attempted in the Dec 2 session: Playwright backend could not reach the sandbox server, evaluate/run-code tools returned schema errors, no local browser binary exists and the npm registry is blocked (403). Node-level export execution and reducer/source tests passed; no browser result is claimed.
 - [ ] Collect real user feedback and improve the primary workflow.

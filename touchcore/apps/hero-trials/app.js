@@ -8,6 +8,7 @@ import {computeEpilogue} from './epilogue.js';
 import {hintFor} from './solver.js';
 import {$,download} from '../../../shared/common.js';
 import {createReplay} from '../../core/replay-migrations.js';
+import {REGRESSION_APPS} from '../../core/regression-export.js';
 import {registerCues,playCue,installAudioToggle} from '../../../shared/audio-cues.js';
 const engine=createEngine({initialState:initial,reducer:moveHero,validate:validateHeroEvent});
 registerCues({step:'assets/audio/step.ogg',rune:'assets/audio/rune.ogg',hurt:'assets/audio/hurt.ogg',block:'assets/audio/block.ogg',summon:'assets/audio/summon.ogg',focus:'assets/audio/focus.ogg',victory:'assets/audio/victory.ogg',defeat:'assets/audio/defeat.ogg',gate:'assets/audio/gate.ogg'});
@@ -50,4 +51,4 @@ engine.subscribe((s,count)=>{
  epiloguePanel.hidden=false;}else{epiloguePanel.hidden=true;}}
 });
 
-attachReplayTools(engine,{key:'touchcore.hero-trials.events.v2',host:document.querySelector('aside')});
+attachReplayTools(engine,{key:'touchcore.hero-trials.events.v2',host:document.querySelector('aside'),scenario:{id:REGRESSION_APPS.hero.appId,initialState:initial,reducer:moveHero,validate:validateHeroEvent}});
