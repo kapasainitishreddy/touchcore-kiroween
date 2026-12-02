@@ -54,3 +54,7 @@ export function moveHero(state, event) {
     s.energy = Math.min(4, s.energy + 1); s.message = 'You regain a little soul energy.'; }
   return s;
 }
+/** Event contract shared by the app, replay imports and generated regression tests. */
+export function validateHeroEvent(type, payload) {
+  return type === 'MOVE' ? ['up', 'down', 'left', 'right'].includes(payload.direction) : ['SUMMON', 'FOCUS', 'NEXT'].includes(type);
+}

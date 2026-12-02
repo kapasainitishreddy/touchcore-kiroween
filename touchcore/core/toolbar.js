@@ -1,6 +1,7 @@
 import {load, save, download, toast} from '../../shared/common.js';
 import {prefs} from './prefs.js';
 import {createTrace, instrument} from './inspector.js';
+import {buildRegressionTest, regressionAppFor} from './regression-export.js';
 
 export const trace = createTrace();
 
@@ -182,7 +183,7 @@ function formatState(value) {
 /** Optional DOM adapter. The event runtime itself has no browser dependency. */
 export function attachReplayTools(engine, {key, host}) {
   const root=document.createElement('section');root.className='engine-tools';
-  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><button class="btn ghost" data-compare disabled>Compare saved branch</button><label class="btn ghost">Import events<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace>Inspect replay states</button></div><label class="row scrub"><span>History</span><input type="range" min="0" max="0" value="0" step="1" data-scrub aria-label="Scrub through your action history"><output data-scrub-out>0 of 0</output></label><p data-status class="muted" role="status"></p><section class="branch-compare" data-compare-panel aria-label="Saved branch comparison" tabindex="-1" hidden><div class="between"><h3 class="eyebrow">Saved branch comparison</h3><button class="btn ghost" data-compare-close type="button">Close</button></div><p class="muted" data-compare-summary role="status" aria-live="polite"></p><div class="row branch-compare-actions"><button class="btn ghost" data-compare-jump type="button" disabled>Go to first divergence</button></div><div data-compare-detail hidden><div class="branch-state"><div><h4 class="eyebrow">Saved branch state</h4><pre data-compare-saved-state></pre></div><div><h4 class="eyebrow">Current state</h4><pre data-compare-current-state></pre></div></div></div><div class="comparison" data-compare-table></div></section><pre data-states class="trace-preview" hidden></pre>';
+  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><button class="btn ghost" data-compare disabled>Compare saved branch</button><label class="btn ghost">Import events<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace>Inspect replay states</button></div><label class="row scrub"><span>History</span><input type="range" min="0" max="0" value="0" step="1" data-scrub aria-label="Scrub through your action history"><output data-scrub-out>0 of 0</output></label><p data-status class="muted" role="status"></p><section class="branch-compare" data-compare-panel aria-label="Saved branch comparison" tabindex="-1" hidden><div class="between"><h3 class="eyebrow">Saved branch comparison</h3><button class="btn ghost" data-compare-close type="button">Close</button></div><p class="muted" data-compare-summary role="status" aria-live="polite"></p><div class="row branch-compare-actions"><button class="btn ghost" data-compare-jump type="button" disabled>Go to first divergence</button></div><div data-compare-detail hidden><div class="branch-state"><div><h4 class="eyebrow">Saved branch state</h4><pre data-compare-saved-state></pre></div><div><h4 class="eyebrow">Current state</h4><pre data-compare-current-state></pre></div></div></div><div class="comparison" data-compare-table></div></section><details class="regression-tools" data-regression><summary>Export runnable regression</summary><div class="row"><label>Assertion step <input data-regression-step type="number" min="0" step="1" value="0"></label><button class="btn ghost" data-regression-capture type="button">Capture step</button><button class="btn ghost" data-regression-export type="button" disabled>Export Node test</button></div><p class="muted" data-regression-status role="status"></p><pre class="trace-preview" data-regression-preview hidden></pre></details><pre data-states class="trace-preview" hidden></pre>';
   host.append(root);
   instrument(engine, trace, key.includes('hero') ? 'Hero Trials' : key.includes('science') ? 'Science Playground' : 'app');
   const shared=document.createElement('section');shared.className='engine-tools shared-prefs';
@@ -246,6 +247,29 @@ export function attachReplayTools(engine, {key, host}) {
     try{const moved=engine.seek(first.step);toast(moved?'Moved to step '+first.step+'.':'Already at step '+first.step+'.');}
     catch(error){toast('Could not move: '+error.message);}
   });
+  const regressionBox=root.querySelector('[data-regression]'),regressionStep=root.querySelector('[data-regression-step]'),regressionCapture=root.querySelector('[data-regression-capture]'),regressionExport=root.querySelector('[data-regression-export]'),regressionStatus=root.querySelector('[data-regression-status]'),regressionPreview=root.querySelector('[data-regression-preview]');
+  const regressionApp=regressionAppFor(key);
+  let regression=null;
+  if(!regressionApp)regressionBox.hidden=true;
+  regressionCapture.addEventListener('click',()=>{
+    const step=Number(regressionStep.value),total=engine.position().total;
+    if(!Number.isInteger(step)||step<0||step>total){regressionStatus.textContent='Choose a whole-number step from 0 to '+total+'.';return;}
+    try{
+      engine.seek(step);
+      regression={app:regressionApp,step,events:engine.getEvents(),trace:engine.trace(),state:engine.getState()};
+      regressionExport.disabled=!regressionApp;
+      regressionStatus.textContent='Assertion captured at step '+step+' of '+total+'. Export writes a runnable Node test for the real reducer.';
+      regressionPreview.hidden=false;regressionPreview.textContent=JSON.stringify(regression.state,null,2);
+    }catch(error){regressionStatus.textContent='Could not capture that step: '+error.message;}
+  });
+  regressionExport.addEventListener('click',()=>{
+    if(!regression){regressionStatus.textContent='Capture an assertion step first.';return;}
+    try{
+      const source=buildRegressionTest(regression);
+      download('touchcore-'+regression.app+'-regression.test.mjs',source,'text/javascript');
+      regressionStatus.textContent='Runnable test exported. Save it in tests/ and run node --test tests/touchcore-'+regression.app+'-regression.test.mjs.';
+    }catch(error){regressionStatus.textContent='Export failed: '+error.message;}
+  });
   root.querySelector('[data-redo]').addEventListener('click',()=>{if(!engine.redo())toast('No action to redo.');});
   root.querySelector('[data-fork]').addEventListener('click',()=>{
     branch=engine.fork().export();branchStep=engine.position().step;root.querySelector('[data-return]').disabled=false;compareButton.disabled=false;
@@ -272,6 +296,7 @@ export function attachReplayTools(engine, {key, host}) {
   scrub.addEventListener('input',()=>{try{engine.seek(Number(scrub.value));}catch(error){toast('Could not move: '+error.message);}});
   return engine.subscribe((state,count)=>{
     const pos=engine.position();scrub.max=String(pos.total);scrub.value=String(pos.step);scrub.disabled=pos.total===0;scrubOut.textContent=pos.step+' of '+pos.total;
+    regressionStep.max=String(pos.total);if(document.activeElement!==regressionStep)regressionStep.value=String(pos.step);
     const stored=save(key,engine.export());root.querySelector('[data-status]').textContent=count+' actions · '+(stored?'checkpoint saved on this device':'storage unavailable; export your events');
     const box=root.querySelector('[data-states]');if(!box.hidden)box.textContent=JSON.stringify(engine.trace(),null,2);
     if(compareOpen)renderComparison();

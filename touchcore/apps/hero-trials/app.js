@@ -3,12 +3,12 @@ import {attachReplayTools} from '../../core/toolbar.js';
 import {createEngine,bindDirections} from '../../core/engine.js';
 import {prefs} from '../../core/prefs.js';
 import {trace} from '../../core/toolbar.js';
-import {initial,moveHero,LEVELS,wraithTiles} from './game.js';
+import {initial,moveHero,LEVELS,wraithTiles,validateHeroEvent} from './game.js';
 import {computeEpilogue} from './epilogue.js';
 import {hintFor} from './solver.js';
 import {$,download} from '../../../shared/common.js';
 import {registerCues,playCue,installAudioToggle} from '../../../shared/audio-cues.js';
-const engine=createEngine({initialState:initial,reducer:moveHero,validate:(type,payload)=>type==='MOVE'?['up','down','left','right'].includes(payload.direction):['SUMMON','FOCUS','NEXT'].includes(type)});
+const engine=createEngine({initialState:initial,reducer:moveHero,validate:validateHeroEvent});
 registerCues({step:'assets/audio/step.ogg',rune:'assets/audio/rune.ogg',hurt:'assets/audio/hurt.ogg',block:'assets/audio/block.ogg',summon:'assets/audio/summon.ogg',focus:'assets/audio/focus.ogg',victory:'assets/audio/victory.ogg',defeat:'assets/audio/defeat.ogg',gate:'assets/audio/gate.ogg'});
 installAudioToggle();
 const cueFor=(type,prev,next)=>{

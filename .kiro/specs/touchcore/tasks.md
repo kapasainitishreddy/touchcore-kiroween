@@ -19,6 +19,8 @@ These are author-prepared handoff tasks, not a record of Kiro execution.
   CSS-only motion polish set (five subtle animations, each with explicit
   prefers-reduced-motion suppression, verified applying via computed-style
   probes). See git history for the exact commits and the review trail.
+- [x] Export real replay sessions as runnable Node regressions (Dec 2).
+  Shared toolbar capture at a timeline step, real reducer/validator imports, passing and deliberately failing first-step diagnostics, and child-process execution tests for both apps.
 - [ ] Run live-origin cross-browser and real-device acceptance tests.
 - [ ] Collect real user feedback and improve the primary workflow.
 - [ ] Finish independent category demo, source packaging and submission materials.

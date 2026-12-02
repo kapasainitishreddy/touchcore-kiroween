@@ -49,6 +49,9 @@ export const experimentOf=s=>MODELS[s?.experiment]?s.experiment:'gravity';
 export const modelOf=s=>MODELS[experimentOf(s)];
 /** Defaults for a model's two controls. */
 export const DEFAULTS={gravity:{mass:5,distance:4},pendulum:{gravity:5,length:4},spring:{stiffness:5,stretch:4}};
+/** Event contract shared by the app, replay imports and generated regression tests. */
+export const CONTROL_EVENTS=['SET_MASS','SET_DISTANCE','SET_GRAVITY','SET_LENGTH','SET_STIFFNESS','SET_STRETCH','NUDGE'];
+export function validateLabEvent(type,payload){return CONTROL_EVENTS.includes(type)||type==='PREDICT'?Number.isFinite(payload.value):type==='SET_CHALLENGE'?typeof payload.id==='string':type==='SET_EXPERIMENT'?Boolean(MODELS[payload.id]):['RECORD','CLEAR_LOG'].includes(type)||type==='SET_MODE'&&['gravity','radiation'].includes(payload.mode);}
 /** The dimensionless reading of the current model. */
 export function readingOf(s){const m=modelOf(s);return (s[m.a.key]??DEFAULTS[experimentOf(s)][m.a.key])**m.pa*(s[m.b.key]??DEFAULTS[experimentOf(s)][m.b.key])**m.pb;}
 export const initial={mass:5,distance:4,mode:'gravity',challenge:'double',log:[],message:'Drag the probe or adjust the controls to explore gravity.'};

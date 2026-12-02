@@ -61,6 +61,22 @@ Exact checks run in this pass:
 
 Credit: Kiro Web with Amazon Ergo only; no Kiro CLI, IDE, spec-to-code, hook, subagent or Playwright/MCP call in this pass. Per-session credit estimate: 0 Kiro CLI requests; Kiro Web metering is not exposed, so no numeric credit burn is claimed. The last verified TouchCore category figure remains 49.11 bonus credits before this pass; no new verified spend or remaining-balance claim is made. Commit: the refinement commit on `feat/compare-saved-branch` (exact hash in the session report).
 
+### Replay to runnable regression (Dec 2, Kiro Web + Amazon Ergo)
+The shared replay tools now capture the real engine events at a selected timeline step and export a self-contained `.test.mjs` file for the real app reducer and validator. The export is text only: the app never evaluates it. Saving it in `tests/` and running `node --test` replays the recorded events through `createEngine`, checks the selected state assertion, and includes a deliberate-mismatch test that proves the first-failing-step diagnostic. Setting `TOUCHCORE_REGRESSION_DEMO_FAIL=1` runs a genuinely failing path whose message names the first failing step. Hero Trials and Science Playground each export against their own `initial`, reducer and validator; the validators were moved into `game.js`/`lab.js` so the apps and generated tests share one contract.
+
+Primary sources and concrete decisions:
+- USENIX ATC '17, *Engineering Record and Replay for Deployability* (Robert O'Callahan): https://www.usenix.org/conference/atc17/technical-sessions/presentation/ocallahan and the rr project https://rr-project.org/ (both verified through USENIX/search records; direct fetch returned 403). Decision borrowed: record once, replay deterministically, and validate the replay before trusting it. No rr code or dependency adopted.
+- W3C WCAG 2.2 Understanding 4.1.3 Status Messages: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html (verified through W3C search records; direct fetch returned 403). Decision: capture/export outcomes use a `role="status"` region and native keyboard-focusable controls. No external code adopted.
+
+Exact checks run for this feature:
+- `node --test tests/touchcore-regression-export.test.mjs`: 6 tests, 6 pass, 0 fail.
+- The exported Hero Trials and Science Playground test files were executed as real child `node --test` processes: both passed normally and both exited 1 with `First failing step: 1` under `TOUCHCORE_REGRESSION_DEMO_FAIL=1`.
+- `npm test`: 223 tests, 223 pass, 0 fail.
+- `npm run build`: "Built TouchCore into public/".
+- `git diff --check`: clean.
+
+Credit: Kiro Web with Amazon Ergo only. Web search/fetch was used for the primary-source checks above; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed in this session; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
+
 ### Kiro drafted adversarial seek tests (Dec 2)
 One Kiro CLI request (read-only) drafted tests/touchcore-seek-adversarial.test.mjs: 21 tests of seek combined with fork, export/import, trace, reset, the event cap, undo and getEvents aliasing. Kiro could not write the file (tool permissions in non-interactive mode), so it returned the code and the assistant saved it unchanged. All 21 passed on the first run. Assistant mutation checks of engine.js: seven real breaks, each caught by these tests. Three of them (history cap off by one, getEvents returning the internal array, import keeping the old redo future) were NOT caught by the assistant's own seek tests, so the Kiro draft added real coverage. Meter after the request: Credits (43.75 of 50 covered in plan), 87.5%
 

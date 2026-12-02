@@ -18,3 +18,9 @@ body{overflow-wrap:anywhere}.btn{min-height:44px}.row,.between{flex-wrap:wrap}bu
 .branch-compare .branch-state{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
 .branch-compare pre{max-height:180px;overflow:auto;white-space:pre-wrap;font-size:11px;padding:8px;border:1px solid #8884}
 @media(max-width:560px){.branch-compare .branch-state{grid-template-columns:1fr}.branch-compare table{min-width:420px}}
+/* Runnable regression export (shared replay tools) */
+.regression-tools{margin:12px 0;padding:12px 0;border-top:1px solid #8884}
+.regression-tools summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.regression-tools .row{margin-top:8px}
+.regression-tools label{display:flex;align-items:center;gap:8px;min-height:44px}
+.regression-tools input[type=number]{width:6em;min-height:44px}

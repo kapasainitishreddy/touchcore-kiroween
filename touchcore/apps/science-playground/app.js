@@ -3,13 +3,12 @@ import {attachReplayTools} from '../../core/toolbar.js';
 import {createEngine} from '../../core/engine.js';
 import {prefs} from '../../core/prefs.js';
 import {trace} from '../../core/toolbar.js';
-import {initial,reduceLab,signal,clamp,inverseSquareCheck,CHALLENGES,challengeTarget,explainResult,MODELS,modelOf,experimentOf,challengeOf,modelTarget,readingOf,rowCheck} from './lab.js';
+import {initial,reduceLab,signal,clamp,inverseSquareCheck,CHALLENGES,challengeTarget,explainResult,MODELS,modelOf,experimentOf,challengeOf,modelTarget,readingOf,rowCheck,CONTROL_EVENTS,validateLabEvent} from './lab.js';
 import {$,download,escapeHtml} from '../../../shared/common.js';
 import {registerCues,playCue,installAudioToggle} from '../../../shared/audio-cues.js';
 registerCues({lock:'assets/audio/lock.ogg',measure:'assets/audio/measure.ogg',success:'assets/audio/success.ogg',miss:'assets/audio/miss.ogg',switch:'assets/audio/switch.ogg'});
 installAudioToggle();
-const CONTROL_EVENTS=['SET_MASS','SET_DISTANCE','SET_GRAVITY','SET_LENGTH','SET_STIFFNESS','SET_STRETCH','NUDGE'];
-const engine=createEngine({initialState:initial,reducer:reduceLab,validate:(type,payload)=>CONTROL_EVENTS.includes(type)||type==='PREDICT'?Number.isFinite(payload.value):type==='SET_CHALLENGE'?typeof payload.id==='string':type==='SET_EXPERIMENT'?Boolean(MODELS[payload.id]):['RECORD','CLEAR_LOG'].includes(type)||type==='SET_MODE'&&['gravity','radiation'].includes(payload.mode)});
+const engine=createEngine({initialState:initial,reducer:reduceLab,validate:validateLabEvent});
 const mass=$('#mass'),dist=$('#distance'),orbit=$('#orbit'),probe=$('#probe');
 function setFromPointer(e){const rect=orbit.getBoundingClientRect(),normalized=clamp((e.clientX-rect.left)/rect.width,0,1);engine.dispatch(modelOf(engine.getState?engine.getState():engine.state).b.event,{value:1+9*clamp((normalized-.20)/.7,0,1)});}
 let activePointer = null;
