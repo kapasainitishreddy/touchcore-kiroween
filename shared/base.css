@@ -6,3 +6,15 @@ body{overflow-wrap:anywhere}.btn{min-height:44px}.row,.between{flex-wrap:wrap}bu
 .engine-tools{margin:14px 0}.trace-preview{max-height:220px;overflow:auto;padding:14px;background:#0a1118;border:1px solid var(--line);border-radius:12px;white-space:pre-wrap;font-size:12px}.comparison{overflow-x:auto}.comparison table{border-collapse:collapse;width:100%;font-size:13px}.comparison th,.comparison td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line)}.comparison caption{text-align:left;padding:12px 0;color:var(--sub)}
 .skip-link{position:fixed;left:12px;top:-80px;z-index:100;background:#fff;color:#111;padding:12px;border-radius:8px}.skip-link:focus{top:12px}
 @media(max-width:560px){.topbar{flex-direction:column}.brand{flex-wrap:wrap}.between{align-items:flex-start}.controls .row{gap:7px}.btn{padding:10px 12px}.pill{font-size:11px}.hero-sub{font-size:15px}.comic-caption{padding:80px 18px 24px}.branch-choices{padding:0 18px 20px}}
+
+/* Saved branch comparison (shared replay tools) */
+.branch-compare{margin:12px 0;padding:12px 0;border-top:1px solid #8884;border-bottom:1px solid #8884}
+.branch-compare .branch-compare-actions{margin:8px 0}
+.branch-compare .comparison{max-height:280px;overflow:auto}
+.branch-compare table{min-width:520px}
+.branch-compare th,.branch-compare td{padding:7px 8px;font-size:12px;vertical-align:top}
+.branch-compare caption{padding:8px 0;font-size:12px}
+.branch-compare tr.branch-diverged{background:#8882;box-shadow:inset 3px 0 0 currentColor}
+.branch-compare .branch-state{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.branch-compare pre{max-height:180px;overflow:auto;white-space:pre-wrap;font-size:11px;padding:8px;border:1px solid #8884}
+@media(max-width:560px){.branch-compare .branch-state{grid-template-columns:1fr}.branch-compare table{min-width:420px}}

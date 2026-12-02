@@ -35,6 +35,17 @@ The assistant built it: `core/prefs.js` (one preference store), `core/inspector.
 ### History scrubber (Dec 2, assistant work, no Kiro used)
 Kiro was signed out while this was built, so none of it is Kiro work. The assistant added `engine.seek(n)` / `engine.position()` to the core and a slider in the shared replay tools, plus tests/touchcore-seek.test.mjs (11 tests). Six deliberate breaks of engine.js (wrong redo order, replaying the wrong list, loosened range check, no same-step guard, history not updated, no notification) each failed at least one test. Browser check on Science Playground: five actions, slider to step 2 shows the two-action state and one table row, step 0 the empty state, step 5 restores it, a new action from step 3 drops the abandoned future (4 of 4) and survives a reload.
 
+### Compare saved branch (Dec 2, Kiro Web + Amazon Ergo)
+Kiro Web session with Amazon Ergo (assistant). No Kiro CLI, IDE, spec-to-code or hook use is claimed for this feature. The Playwright power was invoked for a supplemental browser-harness attempt, but the runner was unstable and no browser result is claimed. The assistant added the shared `touchcore/core/toolbar.js` workflow used by both apps: `Save branch point` now also enables `Compare saved branch`, which replays the saved export in an isolated fork, aligns the saved and current `engine.trace()` steps, reports the first divergent action or state, and renders a labelled side-by-side table with a first-divergence marker, state previews and a "Go to first divergence" seek control. The panel is a focusable region with a polite status summary, native buttons, `aria-current="step"` on the first divergent row, Escape-to-close and focus return. Stale or incompatible branch records are caught and reported without touching the live engine; `Return to branch` now rejects a bad record instead of throwing. The comparison refreshes while open, so it never shows stale alignment.
+
+Exact checks run in this session:
+- `node --test tests/touchcore-branch-compare.test.mjs`: 14 tests, 14 pass, 0 fail.
+- `npm test`: 212 tests, 212 pass, 0 fail.
+- `npm run build`: "Built TouchCore into public/".
+- `git diff --check`: clean.
+- Coverage: `tests/touchcore-branch-compare.test.mjs` (identical traces, action and state divergence, either trace ending first, baseline divergence, invalid/foreign records, no mutation, malformed input, accessible UI contract, responsive CSS and offline cache allowlist).
+- Offline: no new runtime files; `shared/base.css` and `touchcore/core/toolbar.js` are already in the service-worker allowlist, and `CACHE` moved to `touchcore-04e5793dd73c39` so existing offline clients refresh them.
+
 ### Kiro drafted adversarial seek tests (Dec 2)
 One Kiro CLI request (read-only) drafted tests/touchcore-seek-adversarial.test.mjs: 21 tests of seek combined with fork, export/import, trace, reset, the event cap, undo and getEvents aliasing. Kiro could not write the file (tool permissions in non-interactive mode), so it returned the code and the assistant saved it unchanged. All 21 passed on the first run. Assistant mutation checks of engine.js: seven real breaks, each caught by these tests. Three of them (history cap off by one, getEvents returning the internal array, import keeping the old redo future) were NOT caught by the assistant's own seek tests, so the Kiro draft added real coverage. Meter after the request: Credits (43.75 of 50 covered in plan), 87.5%
 
