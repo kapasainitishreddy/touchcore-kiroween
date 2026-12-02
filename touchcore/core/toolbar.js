@@ -1,7 +1,7 @@
 import {load, save, download, toast} from '../../shared/common.js';
 import {prefs} from './prefs.js';
 import {createTrace, instrument} from './inspector.js';
-import {buildRegressionTest, regressionAppFor} from './regression-export.js';
+import {buildRegressionTest, captureRegressionStep, regressionAppFor} from './regression-export.js';
 import {createReplay, previewReplay, applyReplay, replayAppFor, replayAppLabel} from './replay-migrations.js';
 
 export const trace = createTrace();
@@ -293,8 +293,7 @@ export function attachReplayTools(engine, {key, host}) {
     const step=Number(regressionStep.value),total=engine.position().total;
     if(!Number.isInteger(step)||step<0||step>total){regressionStatus.textContent='Choose a whole-number step from 0 to '+total+'.';return;}
     try{
-      engine.seek(step);
-      regression={app:regressionApp,step,events:engine.getEvents(),trace:engine.trace(),state:engine.getState()};
+      regression=captureRegressionStep(engine,{app:regressionApp,step});
       regressionExport.disabled=!regressionApp;
       regressionStatus.textContent='Assertion captured at step '+step+' of '+total+'. Export writes a runnable Node test for the real reducer.';
       regressionPreview.hidden=false;regressionPreview.textContent=JSON.stringify(regression.state,null,2);

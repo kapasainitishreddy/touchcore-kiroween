@@ -27,6 +27,21 @@ export function regressionAppFor(key) {
   return null;
 }
 
+/**
+ * Capture the exact object the export UI hands to buildRegressionTest.
+ * Keeping the assertionStep field here prevents the UI/export contract from
+ * drifting (a capture with `step` would make the exporter reject it).
+ */
+export function captureRegressionStep(engine, {app, step} = {}) {
+  if (!engine || typeof engine.seek !== 'function' || typeof engine.trace !== 'function' || typeof engine.getEvents !== 'function') {
+    throw new TypeError('An engine is required to capture a regression assertion.');
+  }
+  const total = engine.position().total;
+  if (!Number.isInteger(step) || step < 0 || step > total) throw new RangeError('Choose a whole-number step from 0 to ' + total + '.');
+  engine.seek(step);
+  return {app, assertionStep: step, events: engine.getEvents(), trace: engine.trace(), state: engine.getState()};
+}
+
 const serialize = value => JSON.stringify(value, null, 2);
 
 /**

@@ -118,18 +118,32 @@ Exact checks run for this feature:
 
 Credit: Kiro Web with Amazon Ergo only. Web search/fetch was used for the primary-source checks above; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
 
+### Single-action export regression fix (Dec 2, Kiro Web + Amazon Ergo)
+Browser acceptance at commit `1457040` found a real regression: after one Hero move, Capture step succeeded but Export Node test reported "Assertion step is outside the recorded trace." Root cause: the toolbar stored the capture as `step`, while `buildRegressionTest` destructures `assertionStep`, so every UI export passed `undefined`. Both apps share the toolbar, so both were affected. The service-worker cache was bumped to `touchcore-04e5793dd73c43` so cache-first offline clients receive the fixed toolbar.
+
+Fix: `captureRegressionStep(engine, {app, step})` in `touchcore/core/regression-export.js` now owns the capture contract and returns `{app, assertionStep, events, trace, state}`; the toolbar calls it. Exact single-action UI-path coverage was added for Hero `MOVE right` and Science `NUDGE +0.5`: capture at step 1, build the export, execute the generated file as a child `node --test` process (pass and deliberate failure), and reject an out-of-range step. A runnable Playwright spec now exists at `tests/browser/touchcore-regression-export.spec.mjs`; it requires `npm start` and `npx playwright test`, and was not executed here because the sandbox has no browser or Playwright runtime.
+
+Exact checks run for this fix:
+- `node --test tests/touchcore-regression-export.test.mjs`: 9 tests, 9 pass, 0 fail.
+- `npm test`: 248 tests, 248 pass, 0 fail.
+- `npm run build`: "Built TouchCore into public/".
+- `git diff --check`: clean.
+- Commit: see the fix commit on `feat/compare-saved-branch` (exact hash in the session report).
+
+Credit: Kiro Web with Amazon Ergo only; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
+
 ### Browser verification attempt and final checks (Dec 2, Kiro Web + Amazon Ergo)
 Real-browser UI tests were requested for all three workflows. They could not be executed in this sandbox, and no browser result is claimed. Evidence of the blocker:
 - The Playwright power's browser backend refused `http://127.0.0.1:8123` and `http://169.254.255.194:8124`; `http://host.docker.internal:8124` returned 403.
 - `browser_run_code_unsafe` and `browser_evaluate` returned schema errors (`tool_id` required), and a local data-URL harness could not be transferred reliably through the browser tool's URL argument.
 - No Chromium/Firefox binary is installed, and `npm view playwright` is blocked by registry policy (403).
-What did run: real child-process execution of the exported Hero and Science tests (passing and deliberately failing paths), reducer-level parity tests, migration/preview/atomic-apply tests, accessibility/offline source contracts, the full suite and the build.
+What did run: real child-process execution of the exported Hero and Science tests (passing and deliberately failing paths), reducer-level parity tests, migration/preview/atomic-apply tests, accessibility/offline source contracts, the full suite and the build. A runnable Playwright spec now exists at `tests/browser/touchcore-regression-export.spec.mjs`, but it could not be executed in this sandbox for the reasons above.
 
 Final checks on `feat/compare-saved-branch`:
-- `node --test tests/touchcore-regression-export.test.mjs`: 6 tests, 6 pass, 0 fail.
+- `node --test tests/touchcore-regression-export.test.mjs`: 9 tests, 9 pass, 0 fail.
 - `node --test tests/touchcore-parity-lab.test.mjs`: 11 tests, 11 pass, 0 fail.
 - `node --test tests/touchcore-replay-migrations.test.mjs`: 11 tests, 11 pass, 0 fail.
-- `npm test`: 245 tests, 245 pass, 0 fail.
+- `npm test`: 248 tests, 248 pass, 0 fail.
 - `npm run build`: "Built TouchCore into public/".
 - `git diff --check`: clean.
 - Commits in order: `91ab45e` (replay to runnable regression), `4b487fc` (input parity lab), `68cfec2` (versioned replays).

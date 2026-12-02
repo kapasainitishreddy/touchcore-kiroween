@@ -25,6 +25,8 @@ These are author-prepared handoff tasks, not a record of Kiro execution.
   Records real keyboard, click/tap and explicitly labelled physical/emulated touch actions from one baseline; compares semantic events and final state with first-mismatch reporting for both apps.
 - [x] Add versioned replays with legacy import and preview (Dec 2).
   Explicit format/version envelopes, bounded pure 0->1->2 migrations, app-scoped compatibility, isolated preview, atomic apply and no mutation on error for both apps.
+- [x] Fix the single-action regression export UI path (Dec 2).
+  Capture now uses the exporter's `assertionStep` contract; exact one-action Hero and Science capture/export tests execute generated tests, and a runnable Playwright spec is included for browser-capable environments.
 - [ ] Run live-origin cross-browser and real-device acceptance tests.
   Attempted in the Dec 2 session: Playwright backend could not reach the sandbox server, evaluate/run-code tools returned schema errors, no local browser binary exists and the npm registry is blocked (403). Node-level export execution and reducer/source tests passed; no browser result is claimed.
 - [ ] Collect real user feedback and improve the primary workflow.
