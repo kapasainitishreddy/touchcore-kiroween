@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Watch - TouchCore starter app</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; background: #f7f9ff; color: #1b2340; }
+  h1 { font-size: 22px; }
+  .flame { font-size: 56px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  button { min-height: 44px; min-width: 44px; padding: 0 16px; border: 1px solid #2c4bd7; border-radius: 10px; background: #2c4bd7; color: #fff; font-size: 14px; cursor: pointer; }
+  button.secondary { background: #fff; color: #2c4bd7; }
+  button:disabled { opacity: .4; cursor: default; }
+  ul { padding-left: 18px; font-size: 14px; line-height: 1.6; }
+  .hint { font-size: 13px; color: #4a5578; }
+</style>
+<meta name="standalone-product" content="touchcore"><link rel="manifest" href="../../../manifest.webmanifest"><link rel="icon" href="../../../icon.svg" type="image/svg+xml"></head>
+<body>
+<h1>Lantern Watch</h1>
+<p class="hint">TouchCore starter app. Arrow keys work: Up stokes, Down burns. Everything below is one engine, one reducer and one subscription - nothing else.</p>
+<div class="flame" id="flame" aria-live="polite">3</div>
+<div class="row">
+  <button id="stoke">Stoke +1</button>
+  <button id="burn" class="secondary">Burn</button>
+  <button id="undo" class="secondary">Undo</button>
+  <button id="redo" class="secondary">Redo</button>
+  <button id="reset" class="secondary">Reset</button>
+</div>
+<p class="hint" id="counts"></p>
+<ul id="log"></ul>
+<script type="module" src="app.js"></script>
+</body>
+</html>

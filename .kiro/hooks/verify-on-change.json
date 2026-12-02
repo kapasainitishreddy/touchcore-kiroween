@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Local regression check after Kiro code edits",
+      "description": "Re-run the currently scoped Node tests after Kiro modifies app logic; does not publish, deploy, spend API credits or alter external systems.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(js|mjs)$",
+      "action": {
+        "type": "command",
+        "command": "npm test"
+      },
+      "timeout": 180
+    }
+  ]
+}

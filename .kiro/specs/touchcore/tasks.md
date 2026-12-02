@@ -1,0 +1,26 @@
+# Touchcore implementation tasks
+
+These are author-prepared handoff tasks, not a record of Kiro execution.
+
+- [x] Import the original browser prototype and separate UI/domain modules.
+- [x] Implement the v0.2 workflows described in `docs/UPGRADE_2026-11-13.md`.
+- [x] Add regression tests and locally verify logic and static paths.
+- [x] Run limited in-memory Chromium interactions; disclose adapter boundaries.
+- [x] Complete actual Kiro development with inspectable evidence.
+  2026-12-01: Kiro-drafted engine-behavior tests (17, two assertions
+  corrected in review), Kiro-drafted app-level property tests (7, clean on
+  first review), and a Kiro-led correctness audit of engine.js and both app
+  reducers (four verified defects fixed with regressions, four findings
+  rejected as non-defects, one latent path hardened), a Kiro-led
+  accessibility audit of both apps and the overview (seven verified fixes
+  locked in by nine new regression tests, four findings rejected with
+  documented reasons), a Kiro-drafted midnight-lab flavor copy pass for
+  Science Playground (every formula verified unchanged), and a Kiro-drafted
+  CSS-only motion polish set (five subtle animations, each with explicit
+  prefers-reduced-motion suppression, verified applying via computed-style
+  probes). See git history for the exact commits and the review trail.
+- [ ] Run live-origin cross-browser and real-device acceptance tests.
+- [ ] Collect real user feedback and improve the primary workflow.
+- [ ] Finish independent category demo, source packaging and submission materials.
+
+Keep `main` unchanged until review. No automatic deployment, event submission or paid service activation.

@@ -1,0 +1,178 @@
+/* ============================================================
+   Spec Task Log · theme.css
+   Dark graphite workbench — JetBrains Mono, violet accent
+   Link AFTER shared/recipe.css
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap');
+
+/* ── Recipe variables ──────────────────────────────────────── */
+:root {
+  --font:      'JetBrains Mono', 'Menlo', 'Consolas', monospace;
+  --bg:        #101114;
+  --fg:        #d7d9de;
+  --muted:     #757880;
+  --accent:    #a78bfa;
+  --warn:      #f97048;
+  --ok:        #86efac;
+  --hair:      #2a2c32;
+  --h-weight:  700;
+}
+
+/* ── Base ──────────────────────────────────────────────────── */
+html, body { background: var(--bg); color: var(--fg); }
+
+h1 {
+  font-size: clamp(32px, 7vw, 88px);
+  letter-spacing: -.04em;
+  line-height: .92;
+  font-weight: 700;
+}
+
+/* ── Blinking caret after h1 ───────────────────────────────── */
+h1::after {
+  content: '▍';
+  display: inline-block;
+  color: var(--accent);
+  margin-left: .12em;
+  vertical-align: baseline;
+}
+
+@keyframes stl-caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  h1::after {
+    animation: stl-caret 1.1s step-end infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  h1::after { animation: none; opacity: 1; }
+}
+
+/* ── Sections ──────────────────────────────────────────────── */
+section { border-top-color: var(--hair); }
+header.bar { border-bottom-color: var(--hair); }
+
+/* ── Task rows — terminal lines ────────────────────────────── */
+/*  .task rows built by app.js render()                        */
+.task {
+  display: grid;
+  grid-template-columns: 1.6em 5ch 1fr auto auto;
+  gap: 0 12px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+}
+
+/* Status glyph injected via ::before */
+.task::before {
+  content: '○';
+  color: var(--muted);
+  font-size: .9em;
+  line-height: 1.6;
+  grid-column: 1;
+}
+
+.task[data-status="todo"]   ::before,
+.task[data-status="todo"]::before   { content: '○'; color: var(--muted); }
+.task[data-status="doing"]::before  { content: '◉'; color: var(--accent); }
+.task[data-status="review"]::before { content: '◎'; color: var(--warn);   }
+.task[data-status="done"]::before   { content: '●'; color: var(--ok);    }
+
+/* id */
+.task .id {
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+/* title */
+.task .ttl {
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* status text */
+.task .st {
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.task[data-status="doing"]  .st { color: var(--accent); }
+.task[data-status="review"] .st { color: var(--warn);   }
+.task[data-status="done"]   .st { color: var(--ok);    }
+
+/* trail */
+.task .trail {
+  color: var(--muted);
+  font-size: .72rem;
+  opacity: .7;
+  grid-column: 2 / -1;
+  padding-top: 2px;
+}
+
+/* action buttons inside row */
+.task button {
+  font-size: .75rem;
+  padding: 3px 2px;
+  margin: 0 6px 0 0;
+  color: var(--muted);
+  border-bottom-color: var(--hair);
+}
+.task button:hover:not(:disabled) { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── Pulsing dot on data-status=doing ─────────────────────── */
+@keyframes stl-pulse {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%       { opacity: .4; transform: scale(.7); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .task[data-status="doing"]::before {
+    display: inline-block;
+    animation: stl-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task[data-status="doing"]::before { animation: none; }
+}
+
+/* ── Log ───────────────────────────────────────────────────── */
+ol.log li { border-bottom-color: var(--hair); font-size: .82rem; }
+ol.log .hash { color: var(--accent); }
+
+/* ── Buttons ───────────────────────────────────────────────── */
+button { color: var(--muted); border-bottom-color: var(--hair); }
+button:hover:not(:disabled) { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── Inputs / selects ──────────────────────────────────────── */
+input, select { border-bottom-color: var(--muted); color: var(--fg); }
+
+/* ── Code / chip ───────────────────────────────────────────── */
+code, .chip { color: var(--accent); font-size: .82em; }
+
+/* ── Verify ────────────────────────────────────────────────── */
+#verifyOut .ok b { color: var(--ok); }
+#verifyOut .bad b { color: var(--warn); }
+
+/* ── Responsive ────────────────────────────────────────────── */
+@media (max-width: 540px) {
+  .task { grid-template-columns: 1.4em 1fr auto; }
+  .task .id    { display: none; }
+  .task .trail { grid-column: 2 / -1; }
+}
+
+/* assistant pass: robust wrapping rows */
+.req,.task{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.req .ttl,.task .ttl{flex:1 1 14ch}.req .amt{margin-left:auto;font-variant-numeric:tabular-nums}
+.req button,.task button{margin:0 10px 0 0}.task .trail{flex-basis:100%;color:var(--muted);font-size:.8rem}

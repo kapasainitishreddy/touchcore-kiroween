@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TouchCore recipes</title>
+<link rel="stylesheet" href="shared/recipe.css"><link rel="stylesheet" href="approval-ledger/theme.css"><meta name="standalone-product" content="touchcore"><link rel="manifest" href="../../manifest.webmanifest"><link rel="icon" href="../../icon.svg" type="image/svg+xml"></head>
+<body><a class="skip" href="#main">Skip to main content</a>
+<header class="bar"><a href="../">TouchCore</a><nav aria-label="Recipes"><a href="approval-ledger/">Approval Ledger</a><a href="spec-task-log/">Spec Task Log</a><a href="config-guard/">Config Guard</a><a href="data-notebook/">Tidy Table</a><a href="form-builder/">Form Builder</a><a href="design-canvas/">Design Canvas</a><a href="study-planner/">Study Planner</a></nav></header>
+<main id="main"><h1>Seven small recipes on one engine.</h1>
+<p class="lede">TouchCore's two designated applications are Hero Trials and Science Playground (<code>touchcore/apps/</code>). These recipes are extra, smaller examples of the same pattern outside games: every action is an event, so any app gets undo, replay, export and a verifiable audit trail. None of them change the engine.</p>
+<section><h2>Recipes</h2><ol class="log">
+<li><span class="n">01</span><span class="what"><a href="approval-ledger/">Approval Ledger</a>: two-approver spending approvals, no self-approval.</span></li>
+<li><span class="n">02</span><span class="what"><a href="spec-task-log/">Spec Task Log</a>: human and agent actions on tasks; an agent cannot accept its own work.</span></li>
+<li><span class="n">03</span><span class="what"><a href="config-guard/">Config Guard</a>: five plain rules check a settings panel with no model calls.</span></li>
+<li><span class="n">04</span><span class="what"><a href="data-notebook/">Tidy Table</a>: cleaning steps as replayable events on made-up sample data.</span></li>
+<li><span class="n">05</span><span class="what"><a href="form-builder/">Form Builder</a>: edit a form, save versions, restore any of them.</span></li>
+<li><span class="n">06</span><span class="what"><a href="design-canvas/">Design Canvas</a>: move shapes, branch a layout and go back.</span></li>
+<li><span class="n">07</span><span class="what"><a href="study-planner/">Study Planner</a>: a replayable plan-and-done timeline.</span></li></ol></section>
+<p class="foot">Lift the pattern: copy <code>shared/hashchain.js</code> and write your own reducer. The hash chain shows whether an exported log was edited and whether replaying it reaches the recorded state. It is not a compliance product and makes no legal claim. Everything runs locally; no network or model calls.</p></main></body></html>

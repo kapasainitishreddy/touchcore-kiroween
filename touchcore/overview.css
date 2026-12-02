@@ -1,0 +1,35 @@
+/* TouchCore overview: flat editorial shell. One font: Bricolage Grotesque (OFL, Google Fonts). */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&display=swap');
+:root{--ov-font:'Bricolage Grotesque',system-ui,sans-serif;--ov-ink:#1d1b18;--ov-paper:#f6f1e7;--ov-teal:#0e6b63;--ov-hair:#1d1b1824}
+html,body,button,input,select,textarea,code{font-family:var(--ov-font)!important}
+body{background:var(--ov-paper)!important;color:var(--ov-ink)!important}
+.topbar{background:transparent!important;border-bottom:1px solid var(--ov-hair)!important;box-shadow:none!important}
+h1,h2,.display{font-family:var(--ov-font)!important;letter-spacing:-.045em;font-weight:800;color:var(--ov-ink)}
+.headline,h1{font-size:clamp(46px,8vw,104px);line-height:.95}
+.hero-sub,.muted,p{color:#47423b}
+.eyebrow{font-variant-caps:all-small-caps;letter-spacing:.12em;color:var(--ov-teal)}
+.panel,.demo,.block,.architecture,.demos>*{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.block,.architecture{border-top:1px solid var(--ov-hair)!important;padding-top:28px!important}
+.demos{gap:0!important}
+.demos>*:first-child{background:#0b0a10!important;color:#e9e2cf!important;padding:36px!important}
+.demos>*:first-child :is(h2,h3,p,.eyebrow){color:#e9e2cf!important}
+.demos>*:first-child .eyebrow{color:#f1e3b0!important}
+.demos>*:last-child{padding:36px!important}
+.btn{background:transparent!important;border:0!important;border-bottom:2px solid currentColor!important;border-radius:0!important;box-shadow:none!important;color:inherit!important;padding-left:0!important;font-weight:700}
+.btn:hover{border-bottom-width:4px!important}
+.btn:focus-visible{outline:2px solid var(--ov-teal);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ body::before{content:"";position:fixed;inset:-40px;z-index:-1;pointer-events:none;background-image:linear-gradient(#1d1b1810 1px,transparent 1px),linear-gradient(90deg,#1d1b1810 1px,transparent 1px);background-size:36px 36px;animation:ov-drift 40s linear infinite}
+ @keyframes ov-drift{to{transform:translate(36px,36px)}}
+}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+.product-brand,.product-brand svg,.product-nav a,.ux-search-trigger{color:var(--ov-ink)!important}
+.ux-search-trigger,.ux-menu-toggle{background:transparent!important;border:0!important;border-bottom:1px solid var(--ov-hair)!important;border-radius:0!important;box-shadow:none!important}
+.ux-search-trigger kbd{background:transparent!important;color:var(--ov-ink)!important}
+
+/* Card balance: equal panel treatment for both app cards */
+.demos>*{min-height:340px!important;box-sizing:border-box}
+.demos>*:first-child{border:1px solid #0b0a10!important}
+.demos>*:last-child{background:var(--ov-paper)!important;border:1px solid var(--ov-ink)!important;color:var(--ov-ink)!important}
+.demos>*:last-child :is(h2,h3,p){color:var(--ov-ink)!important}
+.demos>*:last-child .eyebrow{color:var(--ov-teal)!important}

@@ -1,0 +1,40 @@
+:root{--ui-bg:#0b1016;--ui-surface:#141c25;--ui-text:#e9eef2;--ui-muted:#9fb0bd;--ui-border:#26343f;--ui-accent:#f0b36a;--ui-soft:#2a2318;--bg:#0b1016;--surface:#141c25;--white:#e9eef2;--sub:#9fb0bd;--accent:#f0b36a;--line:#26343f}
+body{color:#e9eef2;background:radial-gradient(circle at 86% 215px,#f8efd0 0 30px,#f6ecc92e 31px 74px,transparent 140px),radial-gradient(ellipse at 80% 0,#1c3a4a 0,transparent 60%),radial-gradient(ellipse at 10% 100%,#241638 0,transparent 55%),#0a0e14;background-attachment:scroll}
+.topbar{background:#0d131add;border-color:#1f2c37;color:#e9eef2}.topbar a,.product-nav a{color:#c9d5de}.topbar svg{color:#f0b36a}
+h1,.headline{color:#f4ecd6;text-shadow:0 0 38px #f0b36a40}
+.hero-sub{color:#9fb0bd}
+.panel{background:linear-gradient(160deg,#16212b,#0f161e);border:1px solid #2a3b48;box-shadow:0 24px 60px #0008,inset 0 1px #ffffff12;color:#e9eef2}
+.panel h2{color:#f4ecd6;letter-spacing:.06em}
+.pill{background:#2a2318;border:1px solid #f0b36a66;color:#f0b36a}
+.metrics{color:#cfdbe3}#hearts{color:#ff7a8a}
+.board{gap:7px;padding:10px;border-radius:16px;background:#080c11;box-shadow:inset 0 0 30px #000,0 0 0 1px #2a3b48}
+.cell{border:1px solid #1d2a35;border-radius:9px;background:linear-gradient(145deg,#1d2a35,#121b24);color:#3a4e5d;box-shadow:inset 0 1px #ffffff0f,inset 0 -3px #0006}
+.cell.wall{background:#0b1117 repeating-linear-gradient(135deg,#ffffff08 0 5px,transparent 5px 14px);border-color:#141d26;color:#2c3c49;box-shadow:inset 0 0 14px #000}
+.cell.rune{color:#9ff0ff;text-shadow:0 0 14px #5fd9f0,0 0 30px #5fd9f088;background:radial-gradient(circle,#17435066,#121b24 70%);animation:rpulse 2.4s ease-in-out infinite}
+.cell.trap{color:#ff7a8a;text-shadow:0 0 12px #ff3b5a88;background:radial-gradient(circle,#4a1a2666,#121b24 70%)}
+.cell.portal{color:#f0b36a;text-shadow:0 0 16px #f0b36a;background:radial-gradient(circle,#4a381e,#121b24 72%);border-color:#f0b36a55}
+.cell.hero{color:#fff3d6;background:radial-gradient(circle,#c98a3e,#6b4318 80%);border-color:#f0b36a;box-shadow:0 0 22px #f0b36a88,inset 0 1px #fff4}
+@keyframes rpulse{50%{filter:brightness(1.5)}}
+@media(prefers-reduced-motion:reduce){.cell.rune{animation:none}}
+.controls button,.btn,.panel button{background:#1a2733;border:1px solid #33495a;color:#e9eef2}.panel button:disabled{opacity:.45}.panel button:hover:not(:disabled){border-color:#f0b36a}.btn.primary,#hint{background:#f0b36a;color:#1a1208;border-color:#f0b36a}
+.message,[role=status]{background:#101a22;border:1px solid #2a3b48;color:#d6e0e8}
+.muted{color:#9fb0bd}.history li{color:#b9c6cf}code{background:#ffffff14;color:#f0b36a}
+body[data-product] .panel button:not(#hint):not(#next){background:#1a2733;color:#e9eef2;border:1px solid #33495a}
+body[data-product] .panel button:not(#hint):not(#next):hover:not(:disabled){border-color:#f0b36a}
+body[data-product] .panel button:disabled{opacity:.45}
+body[data-product] .panel #hint,body[data-product] .panel #next{background:#f0b36a;color:#1a1208;border-color:#f0b36a}
+
+/* Patrolling wraiths */
+.cell.wraith{background:#2a1f3d;color:#c9b8ff;text-shadow:0 0 12px #8b5cf688}
+
+/* Campaign epilogue: derived panel shown after the final crypt. */
+#epilogue .epilogue-text{color:#f4ecd6;font-size:1.1em;margin:14px 0 24px;line-height:1.6}
+#epilogue .eyebrow{color:#9fb0bd;text-transform:uppercase;font-size:.75em;letter-spacing:.08em;margin:20px 0 12px}
+#epilogue .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:20px}
+#epilogue .stat{background:#121b24;border:1px solid #2a3b48;border-radius:9px;padding:12px;text-align:center}
+#epilogue .stat strong{display:block;color:#f0b36a;font-size:1.4em;margin-bottom:4px}
+#epilogue .stat span{display:block;color:#9fb0bd;font-size:.85em;line-height:1.4}
+#epilogue .crypt-recaps{display:flex;flex-direction:column;gap:8px}
+#epilogue .crypt-recap{background:#121b24;border-left:3px solid #f0b36a;border-radius:4px;padding:12px;color:#e9eef2;font-size:.95em}
+#epilogue .crypt-recap strong{color:#f4ecd6}
+@keyframes wraith-flicker{0%,100%{opacity:1;text-shadow:0 0 12px #8b5cf688}40%{opacity:.55;text-shadow:0 0 4px #8b5cf630}55%{opacity:.85;text-shadow:0 0 20px #8b5cf6cc}}@media(prefers-reduced-motion:no-preference){.cell.wraith{animation:wraith-flicker 2.8s ease-in-out infinite}}@media(prefers-reduced-motion:reduce){.cell.wraith{animation:none}}

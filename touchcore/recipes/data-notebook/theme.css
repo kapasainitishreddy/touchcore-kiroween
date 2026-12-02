@@ -1,0 +1,19 @@
+/* Tidy Table: one font, Literata (SIL OFL, Google Fonts CSS). Flat notebook look. */
+@import url('https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,300..800;1,7..72,300..800&display=swap');
+:root{--font:'Literata',Georgia,serif;--bg:#fbf6e9;--fg:#2b2118;--muted:#6a5b4b;--accent:#a63d17;--warn:#a63d17;--ok:#2a6a37;--hair:#2b211826;--h-weight:700}
+h1{letter-spacing:-.035em;font-style:italic;position:relative;display:inline-block}
+h1::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.16em;background:#f2c94c;z-index:-1;transform-origin:left;transform:scaleX(1)}
+body{background-image:repeating-linear-gradient(transparent 0 31px,#2b211814 31px 32px)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding:6px 10px 8px 0;border-bottom:2px solid var(--fg)}
+td{padding:8px 10px 8px 0;border-bottom:1px solid var(--hair);white-space:pre;color:var(--fg)}
+td:empty,td{min-width:3ch}
+#steps{margin-top:6px}
+@media(prefers-reduced-motion:no-preference){
+ h1::after{animation:ink 1.6s ease-out both,glow 6s ease-in-out 1.6s infinite}
+ @keyframes ink{from{transform:scaleX(0)}}@keyframes glow{50%{opacity:.55}}
+ tr{animation:fadein .5s both}@keyframes fadein{from{opacity:0;transform:translateX(-6px)}}
+ body{animation:paper 40s linear infinite}@keyframes paper{to{background-position:0 32px}}
+}
+@media(prefers-reduced-motion:reduce){h1::after,tr,body{animation:none!important}}
+#view{overflow-x:auto}td,th{padding-right:14px}

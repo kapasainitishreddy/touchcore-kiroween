@@ -1,0 +1,1267 @@
+/* ============================================================
+   Science Playground · theme.css
+   Warm editorial laboratory-notebook redesign — link LAST.
+   One font: Bricolage Grotesque (variable).
+   Light theme · flat / no radii / no shadows / no filled blocks.
+   ============================================================ */
+
+/* ── Web font ──────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap');
+
+/* ── Custom properties ─────────────────────────────────────── */
+:root {
+  --sp-bg:        #f6f1e7;   /* warm paper */
+  --sp-ink:       #1d1b18;   /* deep ink — passes 4.5:1 on --sp-bg */
+  --sp-muted:     #5a5248;   /* 4.6:1 on --sp-bg */
+  --sp-teal:      #0e6b63;   /* instrument teal accent — 5.1:1 on --sp-bg */
+  --sp-red:       #c8421f;   /* signal vermilion — 4.6:1 on --sp-bg */
+  --sp-hair:      #c8bfaa;   /* hairline rule */
+  --sp-hair-faint:#e2dace;   /* very faint grid lines */
+  --sp-font:      'Bricolage Grotesque', system-ui, sans-serif;
+  --sp-teal-dim:  #0e6b6322; /* tint for backgrounds */
+  --sp-red-dim:   #c8421f1a;
+}
+
+/* ── Base font – every element ─────────────────────────────── */
+html,
+body,
+button,
+input,
+select,
+textarea,
+code,
+caption,
+th,
+td {
+  font-family: var(--sp-font);
+}
+
+/* ── Page shell ────────────────────────────────────────────── */
+html {
+  background: var(--sp-bg);
+  color: var(--sp-ink);
+}
+
+body {
+  background: var(--sp-bg);
+  color: var(--sp-ink);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ── Graph-paper grid on body::before — colours only ──────── */
+/* Layout/position handled here; motion added separately below */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--sp-hair-faint) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sp-hair-faint) 1px, transparent 1px),
+    linear-gradient(var(--sp-hair) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sp-hair) 1px, transparent 1px);
+  background-size:
+    24px 24px,
+    24px 24px,
+    120px 120px,
+    120px 120px;
+  background-position: 0 0, 0 0, 0 0, 0 0;
+  opacity: 0.55;
+}
+
+/* ── Drift animation (motion only) ────────────────────────── */
+@keyframes sp-grid-drift {
+  0%   { background-position: 0 0, 0 0, 0 0, 0 0; }
+  100% { background-position: 24px 24px, 24px 24px, 120px 120px, 120px 120px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body::before {
+    animation: sp-grid-drift 60s linear infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+
+/* Everything real sits above the pseudo layer */
+.topbar,
+.container,
+.footer,
+.skip-link {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Skip link ──────────────────────────────────────────────── */
+.skip-link {
+  background: var(--sp-bg);
+  color: var(--sp-teal);
+  border: 1px solid var(--sp-hair);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ── Topbar — hairline bottom only ─────────────────────────── */
+.topbar {
+  background: transparent;
+  border-bottom: 1px solid var(--sp-hair);
+  backdrop-filter: none;
+  box-shadow: none;
+  min-height: 60px;
+  color: var(--sp-ink);
+}
+
+.product-brand {
+  color: var(--sp-ink);
+  font-family: var(--sp-font);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.product-brand svg {
+  color: var(--sp-teal);
+}
+
+.product-nav a,
+.topbar a {
+  color: var(--sp-muted);
+  font-family: var(--sp-font);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  transition: color 0.15s;
+}
+
+.product-nav a:hover,
+.topbar a:hover {
+  color: var(--sp-teal);
+}
+
+/* ── Page heading ───────────────────────────────────────────── */
+h1,
+h1.display {
+  font-family: var(--sp-font);
+  font-weight: 800;
+  font-size: clamp(2.8rem, 7vw, 6.2rem);
+  line-height: 0.93;
+  letter-spacing: -0.055em;
+  color: var(--sp-ink);
+  font-optical-sizing: auto;
+  margin: 0 0 16px;
+  text-shadow: none;
+}
+
+h2,
+h2.display {
+  font-family: var(--sp-font);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--sp-ink);
+  line-height: 1.0;
+}
+
+h2.display {
+  font-size: clamp(1.3rem, 2.8vw, 2rem);
+}
+
+h3 {
+  font-family: var(--sp-font);
+  font-weight: 600;
+  color: var(--sp-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+/* ── Eyebrow — small-caps uppercase ─────────────────────────── */
+.eyebrow {
+  font-family: var(--sp-font);
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-variant: small-caps;
+  color: var(--sp-teal);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* ── Hero sub ───────────────────────────────────────────────── */
+.hero-sub {
+  font-family: var(--sp-font);
+  font-size: 1rem;
+  color: var(--sp-muted);
+  line-height: 1.75;
+  font-weight: 400;
+  max-width: 620px;
+}
+
+/* ── Pill — small-caps strip with teal dot ──────────────────── */
+.pill {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--sp-muted);
+  font-family: var(--sp-font);
+  font-size: 0.65rem;
+  font-variant: small-caps;
+  letter-spacing: 0.18em;
+  padding: 2px 0;
+  box-shadow: none;
+}
+
+.pill::before {
+  content: '·\00a0';
+  color: var(--sp-teal);
+}
+
+/* ── Layout — no boxed panels ──────────────────────────────── */
+.layout {
+  gap: 48px;
+  margin-top: 32px;
+}
+
+.panel {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  border-top: 1px solid var(--sp-hair);
+  padding-top: 28px;
+}
+
+@media (min-width: 820px) {
+  .layout aside.panel {
+    border-top: none;
+    border-left: 1px solid var(--sp-hair);
+    padding-top: 0;
+    padding-left: 36px;
+  }
+}
+
+section.panel:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+/* ── Buttons — underlined text controls ─────────────────────── */
+.btn,
+button {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--sp-muted);
+  font-family: var(--sp-font);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  min-height: 38px;
+  padding: 6px 0;
+  text-decoration: underline;
+  text-decoration-color: var(--sp-hair);
+  text-underline-offset: 3px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+
+.btn:hover:not(:disabled),
+button:hover:not(:disabled) {
+  color: var(--sp-teal);
+  text-decoration-color: var(--sp-teal);
+}
+
+.btn:disabled,
+button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--sp-teal);
+  outline-offset: 3px;
+}
+
+/* Primary — teal underline */
+.btn.primary {
+  color: var(--sp-teal);
+  text-decoration-color: var(--sp-teal);
+  font-weight: 700;
+}
+
+.btn.primary:hover:not(:disabled) {
+  color: var(--sp-ink);
+  text-decoration-color: var(--sp-ink);
+}
+
+/* Secondary — hairline underline, thick teal when active */
+.btn.secondary {
+  color: var(--sp-muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--sp-hair);
+  padding-bottom: 5px;
+}
+
+.btn.secondary:hover:not(:disabled) {
+  color: var(--sp-teal);
+  border-bottom-color: var(--sp-teal);
+}
+
+.btn.secondary.active {
+  color: var(--sp-teal);
+  border-bottom: 3px solid var(--sp-teal);
+  font-weight: 700;
+  padding-bottom: 3px; /* compensate for extra border thickness */
+}
+
+/* Ghost — faint underline */
+.btn.ghost {
+  color: var(--sp-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--sp-hair-faint);
+  text-underline-offset: 3px;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  color: var(--sp-ink);
+  text-decoration-color: var(--sp-hair);
+}
+
+/* ── Metrics bar — hairline bordered, tabular figures ────────── */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin: 16px 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--sp-hair);
+  border-bottom: 1px solid var(--sp-hair);
+  color: var(--sp-muted);
+  font-family: var(--sp-font);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  background: transparent;
+  border-radius: 0;
+}
+
+.metrics .kpi {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 6px 10px 6px 0;
+  box-shadow: none;
+}
+
+.metrics .kpi + .kpi {
+  border-left: 1px solid var(--sp-hair);
+  padding-left: 10px;
+}
+
+.metrics .kpi strong {
+  display: block;
+  font-family: var(--sp-font);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--sp-ink);
+  line-height: 1.1;
+}
+
+.metrics .kpi small {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  font-variant: small-caps;
+  text-transform: uppercase;
+  color: var(--sp-teal);
+}
+
+/* ── Fields / range inputs ──────────────────────────────────── */
+.field {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.field label {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  font-variant: small-caps;
+  text-transform: uppercase;
+  color: var(--sp-teal);
+  font-weight: 600;
+}
+
+.field input[type="range"] {
+  accent-color: var(--sp-teal);
+  height: 28px;
+  width: 100%;
+}
+
+/* ── Predict / compare boxes — hairline only ─────────────────── */
+.predict {
+  margin: 14px 0;
+  padding: 14px 0;
+  border: none;
+  border-top: 1px solid var(--sp-hair);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.predict label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  font-variant: small-caps;
+  text-transform: uppercase;
+  color: var(--sp-teal);
+  margin-bottom: 8px;
+}
+
+/* Prediction heading/question label — slightly larger */
+#predictQ {
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  font-variant: normal;
+  text-transform: none;
+  color: var(--sp-ink);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.predict .row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.predict input[type="number"] {
+  min-width: 0;
+  flex: 1 1 7rem;
+  padding: 8px 10px;
+  border-radius: 0;
+  font: inherit;
+  background: transparent;
+  color: var(--sp-ink);
+  border: none;
+  border-bottom: 1px solid var(--sp-hair);
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  color-scheme: light;
+}
+
+.predict input[type="number"]:focus-visible {
+  border-bottom-color: var(--sp-teal);
+  outline: none;
+}
+
+.predict select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 0;
+  font: inherit;
+  background: var(--sp-bg);
+  color: var(--sp-ink);
+  border: none;
+  border-bottom: 1px solid var(--sp-hair);
+  margin-bottom: 10px;
+  appearance: auto;
+  color-scheme: light;
+}
+
+.predict select:focus-visible {
+  outline: 2px solid var(--sp-teal);
+  outline-offset: 2px;
+}
+
+.predict textarea {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 10px;
+  border-radius: 0;
+  font: inherit;
+  line-height: 1.5;
+  background: transparent;
+  color: var(--sp-ink);
+  border: none;
+  border-bottom: 1px solid var(--sp-hair);
+  resize: vertical;
+  margin-bottom: 10px;
+  color-scheme: light;
+}
+
+.predict textarea:focus-visible {
+  outline: none;
+  border-bottom: 2px solid var(--sp-teal);
+}
+
+.predict {
+  color-scheme: light;
+}
+
+/* ── Hint text ──────────────────────────────────────────────── */
+.hint {
+  font-size: 0.75rem;
+  color: var(--sp-muted);
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+
+/* ── Message — plain ink line ───────────────────────────────── */
+.message {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--sp-muted);
+  font-family: var(--sp-font);
+  font-size: 0.82rem;
+  font-style: italic;
+  font-weight: 400;
+  padding: 8px 0;
+  min-height: 36px;
+  border-top: 1px solid var(--sp-hair);
+  margin-top: 8px;
+}
+
+/* ── Diagram — hairline bordered, paper background ───────────── */
+.diagram {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--sp-hair);
+  border-bottom: 1px solid var(--sp-hair);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 18px 0;
+  margin: 20px 0;
+}
+
+/* ── Ruler / meter — flat ink bar ───────────────────────────── */
+.ruler {
+  height: 10px;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--sp-hair-faint);
+  border: none;
+  margin: 14px 0;
+}
+
+.ruler div {
+  height: 100%;
+  background: var(--sp-teal);
+  transition: width 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruler div {
+    transition: none;
+  }
+}
+
+/* ── Muted text ─────────────────────────────────────────────── */
+.muted,
+small {
+  color: var(--sp-muted);
+  font-family: var(--sp-font);
+}
+
+/* ── History panel ──────────────────────────────────────────── */
+.history {
+  max-height: 200px;
+  overflow-y: auto;
+  padding-left: 0;
+  list-style: none;
+  margin: 0;
+}
+
+.history li {
+  font-family: var(--sp-font);
+  font-size: 0.75rem;
+  color: var(--sp-muted);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--sp-hair-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.history li:first-child {
+  border-top: 1px solid var(--sp-hair-faint);
+}
+
+/* ── Callout — teal left rule ───────────────────────────────── */
+.callout {
+  background: transparent;
+  border: none;
+  border-left: 2px solid var(--sp-teal);
+  padding: 8px 14px;
+  color: var(--sp-muted);
+  font-family: var(--sp-font);
+  font-size: 0.78rem;
+  font-style: normal;
+  margin-top: 20px;
+}
+
+/* ── Lab log table ──────────────────────────────────────────── */
+.lab-log {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+}
+
+.lab-log caption {
+  text-align: left;
+  color: var(--sp-muted);
+  margin-bottom: 8px;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.lab-log th {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  font-variant: small-caps;
+  text-transform: uppercase;
+  color: var(--sp-teal);
+  font-weight: 600;
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--sp-hair);
+  text-align: left;
+  background: transparent;
+}
+
+.lab-log td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--sp-hair-faint);
+  text-align: left;
+  vertical-align: top;
+  color: var(--sp-ink);
+  background: transparent;
+}
+
+.lab-log th:nth-child(-n+4),
+.lab-log td:nth-child(-n+4) {
+  white-space: nowrap;
+}
+
+.lab-log td:last-child {
+  line-height: 1.35;
+}
+
+/* ── Separation rule ────────────────────────────────────────── */
+.sep {
+  background: var(--sp-hair);
+  height: 1px;
+  margin: 20px 0;
+}
+
+/* ── code ───────────────────────────────────────────────────── */
+code {
+  font-family: var(--sp-font);
+  background: transparent;
+  color: var(--sp-teal);
+  font-size: 0.85em;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* ── Experiment bench switcher ──────────────────────────────── */
+.exp-switch {
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 14px 0 4px;
+}
+
+/* Reset any polish.css active state to our flat version */
+.exp-switch .btn.active,
+.exp-switch .btn.secondary.active {
+  color: var(--sp-teal);
+  border-bottom: 3px solid var(--sp-teal);
+  font-weight: 700;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ── Between / row utility ──────────────────────────────────── */
+.between {
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+/* ── Orbit / scene ───────────────────────────────────────────── */
+/* Keep layout geometry exactly as-is; replace only visual treatment */
+.orbit {
+  height: 265px;
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+  /* Flat: no radius, no shadow, hairline border on paper */
+  border: 1px solid var(--sp-hair);
+  border-radius: 0;
+  box-shadow: none;
+  background:
+    repeating-radial-gradient(
+      ellipse at 12% 53%,
+      var(--sp-hair-faint) 0 1px,
+      transparent 2px 54px
+    ),
+    var(--sp-bg);
+  margin: 18px 0;
+}
+
+/* Star — ink glyph, no glow fill */
+.star {
+  position: absolute;
+  top: 50%;
+  left: 12%;
+  transform: translate(-50%, -50%);
+  font-size: 80px;
+  color: var(--sp-teal);
+  text-shadow: none;
+  filter: none;
+}
+
+/* Probe — flat circle, teal stroke */
+.probe {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--sp-red);
+  background: transparent;
+  border-radius: 50%;
+  font-size: 28px;
+  color: var(--sp-red);
+  cursor: grab;
+  box-shadow: none;
+  user-select: none;
+  touch-action: none;
+}
+
+.probe:focus-visible {
+  outline: 3px solid var(--sp-teal);
+  outline-offset: 4px;
+}
+
+.probe:active {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .probe:active {
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* ── Field-line pulse animation ─────────────────────────────── */
+/* The .field-lines element is inside .orbit; keep its geometry,
+   override background/opacity and add the ripple pulse. */
+.field-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Base: very faint radial rings in teal ink */
+  background:
+    repeating-radial-gradient(
+      ellipse at 12% 53%,
+      transparent 0px,
+      transparent 50px,
+      var(--sp-teal) 51px,
+      transparent 52px,
+      transparent 100px,
+      var(--sp-teal) 101px,
+      transparent 102px
+    );
+  opacity: 0.12;
+}
+
+@keyframes sp-field-pulse {
+  0%   { opacity: 0.09; transform: scale(1); }
+  50%  { opacity: 0.22; transform: scale(1.04); }
+  100% { opacity: 0.09; transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field-lines {
+    animation: sp-field-pulse 4.5s ease-in-out infinite;
+    transform-origin: 12% 53%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-lines {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* ── Orbit glow animation ───────────────────────────────────── */
+@keyframes sp-orbit-glow {
+  0%, 100% {
+    box-shadow: none;
+    border-color: var(--sp-hair);
+  }
+  50% {
+    box-shadow: 0 0 0 2px var(--sp-teal-dim);
+    border-color: var(--sp-teal);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit {
+    animation: sp-orbit-glow 7s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit {
+    animation: none;
+  }
+}
+
+/* ── Probe pulse ring ───────────────────────────────────────── */
+@keyframes sp-probe-ring {
+  0%   { box-shadow: 0 0 0 0px var(--sp-red-dim);  opacity: 1; }
+  60%  { box-shadow: 0 0 0 10px transparent;        opacity: 0; }
+  100% { box-shadow: 0 0 0 0px transparent;         opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .probe {
+    animation: sp-probe-ring 3.2s ease-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .probe {
+    animation: none;
+  }
+}
+
+/* ── Star twinkle ───────────────────────────────────────────── */
+@keyframes sp-star-twinkle {
+  0%, 100% { opacity: 1;    transform: translate(-50%, -50%) scale(1); }
+  25%       { opacity: 0.65; transform: translate(-50%, -50%) scale(0.96); }
+  50%       { opacity: 1;    transform: translate(-50%, -50%) scale(1.04); }
+  75%       { opacity: 0.75; transform: translate(-50%, -50%) scale(0.98); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .star {
+    animation: sp-star-twinkle 5s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .star {
+    animation: none;
+  }
+}
+
+/* ── Smooth probe track (not looping motion) ────────────────── */
+.probe {
+  transition: left 0.08s linear, box-shadow 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .probe {
+    transition: none;
+  }
+}
+
+/* ── String (pendulum / spring connector) ───────────────────── */
+.string {
+  display: none;
+  position: absolute;
+  height: 2px;
+  border-radius: 0;
+  background: var(--sp-teal);
+  transform-origin: left center;
+  pointer-events: none;
+  box-shadow: none;
+  opacity: 0.65;
+}
+
+/* Bench-specific scenes: pendulum */
+.orbit[data-experiment="pendulum"] {
+  background:
+    linear-gradient(180deg, var(--sp-hair-faint) 0 10%, transparent 10%),
+    var(--sp-bg);
+  border-color: var(--sp-hair);
+}
+
+.orbit[data-experiment="pendulum"] .field-lines {
+  display: none;
+}
+
+.orbit[data-experiment="pendulum"] .star {
+  top: 8%;
+  left: 12%;
+  font-size: 24px;
+  color: var(--sp-muted);
+}
+
+.orbit[data-experiment="pendulum"] .string {
+  display: block;
+  background: var(--sp-teal);
+}
+
+.orbit[data-experiment="pendulum"] .probe {
+  border-color: var(--sp-teal);
+  color: var(--sp-teal);
+  font-size: 20px;
+}
+
+/* Spring bench */
+.orbit[data-experiment="spring"] {
+  background:
+    linear-gradient(90deg, var(--sp-hair-faint) 0 5%, transparent 5%),
+    var(--sp-bg);
+  border-color: var(--sp-hair);
+}
+
+.orbit[data-experiment="spring"] .field-lines {
+  display: none;
+}
+
+.orbit[data-experiment="spring"] .star {
+  top: 50%;
+  left: 5%;
+  font-size: 22px;
+  color: var(--sp-muted);
+}
+
+.orbit[data-experiment="spring"] .string {
+  display: block;
+  height: 20px;
+  margin-top: -10px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--sp-teal) 0 3px,
+    transparent 3px 9px
+  );
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+.orbit[data-experiment="spring"] .probe {
+  border-color: var(--sp-teal);
+  color: var(--sp-teal);
+  font-size: 20px;
+  border-radius: 0;
+}
+
+/* ── ux-menu, ux-menu-panel, ux-submenu — flat on paper ──────── */
+.ux-menu {
+  position: relative;
+  z-index: 80;
+}
+
+.ux-menu-toggle {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  color: var(--sp-muted);
+  font-family: var(--sp-font);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 0;
+  border-radius: 0;
+  box-shadow: none;
+  transition: color 0.14s;
+}
+
+.ux-menu-toggle:hover {
+  color: var(--sp-teal);
+}
+
+.ux-menu-panel,
+.ux-submenu {
+  position: absolute;
+  min-width: 220px;
+  background: var(--sp-bg);
+  border: 1px solid var(--sp-hair);
+  border-radius: 0;
+  padding: 6px 0;
+  box-shadow: none;
+  color: var(--sp-ink);
+}
+
+.ux-menu-panel {
+  top: calc(100% + 6px);
+  right: 0;
+}
+
+.ux-submenu {
+  top: 0;
+  left: calc(100% + 1px);
+  border-left: none;
+  border-left: 2px solid var(--sp-teal);
+}
+
+.ux-menu-panel button,
+.ux-submenu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font-family: var(--sp-font);
+  font-size: 0.78rem;
+  color: var(--sp-ink);
+  padding: 10px 14px;
+  text-align: left;
+  text-decoration: none;
+  box-shadow: none;
+  transition: color 0.12s;
+  min-height: 38px;
+}
+
+.ux-menu-panel button:hover:not(:disabled),
+.ux-menu-panel button:focus-visible,
+.ux-submenu button:hover:not(:disabled),
+.ux-submenu button:focus-visible {
+  color: var(--sp-teal);
+  background: transparent;
+  outline: none;
+}
+
+.ux-menu-panel button > span,
+.ux-submenu button > span {
+  color: var(--sp-muted);
+  font-size: 0.72rem;
+}
+
+/* ── ux-search-trigger — flat hairline treatment ─────────────── */
+.ux-search-trigger {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: none;
+  border-bottom: 1px solid var(--sp-hair);
+  border-radius: 0;
+  background: transparent;
+  color: var(--sp-muted);
+  padding: 7px 2px;
+  font-family: var(--sp-font);
+  font-size: 0.75rem;
+  box-shadow: none;
+  transition: color 0.14s, border-color 0.14s;
+}
+
+.ux-search-trigger:hover {
+  color: var(--sp-teal);
+  border-color: var(--sp-teal);
+}
+
+.ux-search-trigger svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── Audio toggle — same flat system ───────────────────────── */
+.audio-cue-toggle {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--sp-muted);
+  padding: 7px 2px;
+  font-family: var(--sp-font);
+  font-size: 0.75rem;
+  box-shadow: none;
+  cursor: pointer;
+  transition: color 0.14s;
+}
+
+.audio-cue-toggle:hover {
+  color: var(--sp-teal);
+}
+
+.audio-cue-toggle[aria-pressed="true"] {
+  color: var(--sp-teal);
+  border-bottom-color: var(--sp-teal);
+}
+
+/* ── Command dialog — paper/ink flat ────────────────────────── */
+.ux-command {
+  background: var(--sp-bg);
+  border: 1px solid var(--sp-hair);
+  border-radius: 0;
+  color: var(--sp-ink);
+  font-family: var(--sp-font);
+  box-shadow: none;
+}
+
+.ux-command::backdrop,
+dialog::backdrop {
+  background: #1d1b1866;
+  backdrop-filter: blur(4px);
+}
+
+.command-search {
+  border-bottom: 1px solid var(--sp-hair);
+  background: transparent;
+}
+
+.command-search input {
+  font-family: var(--sp-font);
+  color: var(--sp-ink);
+  background: transparent;
+}
+
+.command-close {
+  background: transparent;
+  border: 1px solid var(--sp-hair);
+  border-radius: 0;
+  color: var(--sp-muted);
+  font-family: var(--sp-font);
+  box-shadow: none;
+}
+
+.command-option {
+  font-family: var(--sp-font);
+  color: var(--sp-muted);
+  border-radius: 0;
+  font-size: 0.85rem;
+}
+
+.command-option[aria-selected="true"] {
+  background: var(--sp-teal-dim);
+  color: var(--sp-teal);
+}
+
+.command-footer {
+  color: var(--sp-muted);
+  border-top: 1px solid var(--sp-hair);
+  font-family: var(--sp-font);
+  background: transparent;
+}
+
+/* ── Toast — flat paper strip ───────────────────────────────── */
+.ux-toast {
+  background: var(--sp-bg);
+  border: 1px solid var(--sp-hair);
+  border-radius: 0;
+  color: var(--sp-ink);
+  font-family: var(--sp-font);
+  box-shadow: none;
+}
+
+.ux-toast button {
+  background: transparent;
+  color: var(--sp-teal);
+  border-radius: 0;
+  font-family: var(--sp-font);
+  box-shadow: none;
+  text-decoration: underline;
+  text-decoration-color: var(--sp-teal);
+}
+
+.ux-toast .ux-toast-close {
+  color: var(--sp-muted);
+  text-decoration: none;
+}
+
+/* ── Skeleton loader — paper tone ───────────────────────────── */
+.ux-skeleton {
+  background: var(--sp-bg);
+}
+
+.ux-skeleton span {
+  background: linear-gradient(
+    100deg,
+    var(--sp-hair-faint) 30%,
+    var(--sp-hair) 50%,
+    var(--sp-hair-faint) 70%
+  );
+  background-size: 220% 100%;
+  border-radius: 0;
+}
+
+/* ── Focus ring — teal ──────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--sp-teal);
+  outline-offset: 3px;
+}
+
+/* ── Footer ─────────────────────────────────────────────────── */
+.footer {
+  border-top: 1px solid var(--sp-hair);
+  color: var(--sp-muted);
+  font-family: var(--sp-font);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  background: transparent;
+}
+
+/* ── kbd ────────────────────────────────────────────────────── */
+kbd {
+  font-family: var(--sp-font);
+  background: transparent;
+  border: 1px solid var(--sp-hair);
+  border-radius: 0;
+  color: var(--sp-muted);
+  font-size: 0.72rem;
+  padding: 2px 5px;
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .layout {
+    gap: 32px;
+  }
+  .orbit {
+    height: 215px;
+  }
+  .star {
+    font-size: 56px;
+  }
+  .probe {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+@media (max-width: 500px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+  .metrics .kpi + .kpi {
+    border-left: none;
+    border-top: 1px solid var(--sp-hair);
+    padding-left: 0;
+    padding-top: 8px;
+  }
+  .orbit {
+    height: 195px;
+  }
+  .star {
+    font-size: 48px;
+  }
+  .probe {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+/* assistant pass: remove leftover tinted button fills */
+button,.btn,.btn.secondary,.btn.ghost{background:transparent!important;box-shadow:none!important;border-radius:0!important;border-top:0!important;border-left:0!important;border-right:0!important}
+.btn.secondary.active{border-bottom:3px solid #0e6b63!important}

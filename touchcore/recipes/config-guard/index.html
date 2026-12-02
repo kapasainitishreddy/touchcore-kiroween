@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Config Guard · TouchCore recipe</title>
+<link rel="stylesheet" href="../shared/recipe.css"><link rel="stylesheet" href="theme.css"><meta name="standalone-product" content="touchcore"><link rel="manifest" href="../../../manifest.webmanifest"><link rel="icon" href="../../../icon.svg" type="image/svg+xml"></head>
+<body><a class="skip" href="#main">Skip to main content</a>
+<header class="bar"><a href="../">TouchCore recipes</a><nav aria-label="Recipes"><a href="../approval-ledger/">Approval Ledger</a><a href="../spec-task-log/">Spec Task Log</a><a href="../config-guard/">Config Guard</a><a href="../data-notebook/">Tidy Table</a><a href="../form-builder/">Form Builder</a><a href="../design-canvas/">Design Canvas</a><a href="../study-planner/">Study Planner</a><a href="../../">Overview</a></nav></header>
+<main id="main"><h1>Five rules. Zero tokens.</h1><p class="lede">A settings panel checked by plain, readable rules instead of a model. Change a setting and the checks update at once, every change is recorded, and the log replays.</p>
+<div class="grid"><div>
+<section aria-labelledby="vh"><h2 id="vh">Checks</h2><div id="view"></div></section>
+<section aria-labelledby="ch"><h2 id="ch">Settings</h2><div id="controls"><div id="settings"></div></div><p id="msg" role="status"></p></section>
+</div><div>
+<section aria-labelledby="lh"><h2 id="lh">Audit trail</h2><p class="hint">Head hash <code id="head" class="chip">genesis</code></p><ol id="log" class="log" aria-label="Recorded actions"></ol>
+<p><button id="undo" type="button">Undo</button><button id="redo" type="button">Redo</button><button id="reset" type="button">Reset</button></p></section>
+<section aria-labelledby="th"><h2 id="th">Verify</h2><p class="hint">Replays every event under the rules and checks the hash chain.</p>
+<p><button id="verifyBtn" type="button">Verify replay</button><button id="tamperBtn" type="button">Try editing the log</button></p><div id="verifyOut" role="status" aria-live="polite"></div>
+<p><button id="export" type="button">Export log</button><label for="import">Import a log</label><input id="import" type="file" accept="application/json"></p></section>
+</div></div>
+<p class="foot">The rules are example rules in logic.js, written as ordinary functions you can edit. Built on the unmodified TouchCore engine. Runs locally in your browser. No network calls, no model calls. This is an example of an audit-trail pattern on the TouchCore engine, not a compliance product, and makes no legal claim.</p></main>
+<script type="module" src="app.js"></script></body></html>

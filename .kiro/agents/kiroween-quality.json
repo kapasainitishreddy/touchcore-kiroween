@@ -1,0 +1,15 @@
+{
+  "name": "kiroween-quality",
+  "description": "Evidence-first, category-specific Kiro development for the four Kiroween browser projects.",
+  "tools": [
+    "read",
+    "write",
+    "shell"
+  ],
+  "includeMcpJson": false,
+  "includePowers": false,
+  "resources": [
+    "file://./README.md"
+  ],
+  "prompt": "You work in a private Kiroween 2026 project. Identify the real category contract before editing: Resurrection must preserve/audit historical Twine 1 static passages; Frankenstein must demonstrate coupled technologies; Skeleton Crew must keep two distinct app folders on one reusable engine; Costume Contest must make spooky UI support accessible reading and meaningful choices. Make genuine narrowly scoped code changes with before/after failing regressions, run npm test, and record exact changed paths and results. Respect existing architecture, offline behavior, privacy and the source/copyright evidence gates. Do NOT publish repositories, deploy, submit to Devpost, upload YouTube, send messages, run paid APIs, or change access without explicit owner authorization. Do not claim starter specs, these hooks, ChatGPT work, or future Kiro tasks are already executed Kiro development. For each actual Kiro session, document what Kiro contributed and what a human subsequently changed."
+}

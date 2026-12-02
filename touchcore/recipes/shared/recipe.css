@@ -1,0 +1,35 @@
+/* Shared structure for the recipe pages. Colours and the single font per recipe come from each theme.css. */
+*{box-sizing:border-box}
+html{font-family:var(--font);background:var(--bg);color:var(--fg)}
+body{margin:0;min-height:100vh;font-family:var(--font);line-height:1.5;background:var(--bg);color:var(--fg)}
+button,input,select,textarea,code{font-family:inherit;font-size:inherit;color:inherit}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--fg);color:var(--bg);padding:8px 12px;z-index:9}
+header.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px clamp(18px,5vw,64px);border-bottom:1px solid var(--hair)}
+header.bar a{color:var(--fg);text-decoration:none}header.bar nav{display:flex;gap:20px;font-size:.9rem;color:var(--muted)}
+main{padding:clamp(24px,5vw,56px) clamp(18px,5vw,64px) 72px;max-width:1240px;margin:0 auto}
+h1{font-size:clamp(44px,8vw,108px);line-height:.95;margin:0 0 20px;font-weight:var(--h-weight,800);letter-spacing:-.045em}
+.lede{max-width:62ch;color:var(--muted);font-size:1.05rem;margin:0 0 36px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:clamp(24px,5vw,72px)}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+section{border-top:1px solid var(--hair);padding:20px 0 28px}
+h2{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px;font-weight:700}
+button{background:transparent;border:0;border-bottom:2px solid var(--hair);padding:8px 2px;margin:0 14px 8px 0;cursor:pointer;color:var(--fg);font-weight:600}
+button:hover:not(:disabled){border-bottom-color:var(--accent)}button:disabled{color:var(--muted);opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+input,select{background:transparent;border:0;border-bottom:1px solid var(--muted);padding:8px 2px;margin:0 12px 10px 0;min-width:0}
+label{display:inline-block;font-size:.8rem;color:var(--muted);margin-right:6px}
+ol.log{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto}
+ol.log li{display:grid;grid-template-columns:2.2em 1fr auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--hair);font-size:.9rem;font-variant-numeric:tabular-nums}
+ol.log .n{color:var(--muted)}ol.log .hash{color:var(--accent);font-size:.78rem}ol.log .empty{display:block;color:var(--muted)}
+#msg{min-height:1.5em;color:var(--warn);font-weight:600}
+#verifyOut ul{list-style:none;margin:10px 0 0;padding:0}#verifyOut li{padding:6px 0;border-bottom:1px solid var(--hair);font-size:.9rem}
+#verifyOut .ok b{color:var(--ok)}#verifyOut .bad b{color:var(--warn)}#verifyOut .verdict{margin:0;font-weight:700}
+#verifyOut[data-state=bad] .verdict{color:var(--warn)}#verifyOut[data-state=ok] .verdict{color:var(--ok)}
+.chip{font-variant-numeric:tabular-nums}
+.foot{margin-top:40px;color:var(--muted);font-size:.82rem;max-width:70ch}
+.hint{color:var(--muted);font-size:.85rem}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){#verifyOut li{animation:rise .5s both;animation-delay:calc(var(--i,0)*120ms)}@keyframes rise{from{opacity:0;transform:translateY(6px)}}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header.bar{flex-wrap:wrap}header.bar nav{flex-wrap:wrap;gap:6px 18px}
+ul.versions{list-style:none;margin:8px 0 0;padding:0}ul.versions li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--hair);padding:6px 0;font-size:.9rem}

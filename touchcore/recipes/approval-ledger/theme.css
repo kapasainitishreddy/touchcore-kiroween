@@ -1,0 +1,172 @@
+/* ============================================================
+   Approval Ledger · theme.css
+   Corporate editorial — IBM Plex Sans, light cool-white ground
+   Link AFTER shared/recipe.css
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
+
+/* ── Recipe variables ──────────────────────────────────────── */
+:root {
+  --font:      'IBM Plex Sans', system-ui, sans-serif;
+  --bg:        #f7f8fa;
+  --fg:        #0f1b2d;
+  --muted:     #5a6478;
+  --accent:    #0051a2;
+  --warn:      #c0392b;
+  --ok:        #0e6027;
+  --hair:      #c8cdd6;
+  --h-weight:  600;
+}
+
+/* ── Base ──────────────────────────────────────────────────── */
+html, body {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+h1 {
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: .95;
+}
+
+/* ── Ruled-line background ─────────────────────────────────── */
+/*  Hairline horizontal rules every 28 px, swept slowly left   */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent       0px,
+    transparent       27px,
+    var(--hair)       27px,
+    var(--hair)       28px
+  );
+  background-size: 100% 28px;
+  opacity: .45;
+}
+
+@keyframes al-sweep {
+  from { background-position-x: 0; }
+  to   { background-position-x: 120px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body::before {
+    background-image: repeating-linear-gradient(
+      110deg,
+      transparent       0px,
+      transparent       27px,
+      var(--hair)       27px,
+      var(--hair)       28px
+    );
+    background-size: 120px 28px;
+    animation: al-sweep 18s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+}
+
+/* Real content sits above the ruled layer */
+header.bar, main, .skip { position: relative; z-index: 1; }
+
+/* ── Header ────────────────────────────────────────────────── */
+header.bar {
+  background: #f7f8fa;
+  border-bottom-color: var(--hair);
+}
+
+/* ── Section rules ─────────────────────────────────────────── */
+section { border-top-color: var(--hair); }
+
+/* ── Ledger row — id · title · amount · status · buttons ─── */
+/*  Uses the .req class written by app.js                       */
+.req {
+  display: grid;
+  grid-template-columns: 4.5ch 1fr 9ch 11ch auto;
+  gap: 0 16px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* id column */
+.req .id {
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+
+/* title */
+.req .ttl {
+  color: var(--fg);
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* amount right-aligned */
+.req .amt {
+  text-align: right;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+/* status as text, not fill */
+.req .st { color: var(--muted); font-size: .82rem; }
+
+.req[data-status="pending"]  .st { color: var(--accent); }
+.req[data-status="approved"] .st { color: var(--ok);     }
+.req[data-status="rejected"] .st { color: var(--warn);   }
+
+/* buttons in last column, flush */
+.req button {
+  font-size: .78rem;
+  padding: 4px 2px;
+  margin: 0 8px 0 0;
+  border-bottom-width: 1px;
+}
+
+/* ── Log list ──────────────────────────────────────────────── */
+ol.log li { border-bottom-color: var(--hair); }
+
+/* ── Buttons ───────────────────────────────────────────────── */
+button { font-weight: 500; }
+button:hover:not(:disabled) { border-bottom-color: var(--accent); }
+
+/* ── Code / chip ───────────────────────────────────────────── */
+code, .chip {
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: .82em;
+  color: var(--muted);
+}
+
+/* ── Verify results ────────────────────────────────────────── */
+#verifyOut .ok b { color: var(--ok); }
+#verifyOut .bad b { color: var(--warn); }
+
+/* ── Responsive: collapse ledger columns on narrow viewports ─ */
+@media (max-width: 600px) {
+  .req {
+    grid-template-columns: 4ch 1fr auto;
+    grid-template-rows: auto auto;
+  }
+  .req .st  { grid-column: 2; grid-row: 2; font-size: .78rem; }
+  .req .amt { grid-column: 3; grid-row: 1; }
+  .req > button { display: inline-block; grid-column: 1 / -1; }
+}
+
+/* assistant pass: robust wrapping rows */
+.req,.task{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.req .ttl,.task .ttl{flex:1 1 14ch}.req .amt{margin-left:auto;font-variant-numeric:tabular-nums}
+.req button,.task button{margin:0 10px 0 0}.task .trail{flex-basis:100%;color:var(--muted);font-size:.8rem}

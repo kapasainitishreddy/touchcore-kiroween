@@ -1,0 +1,14 @@
+{
+  "name": "@syrava/touchcore",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "One interaction runtime. Two different applications.",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/*.mjs",
+    "build": "node tools/build.mjs",
+    "create:app": "node touchcore/tools/create-app.mjs"
+  }
+}

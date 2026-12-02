@@ -1,0 +1,12 @@
+/* Study Planner: one font, Young Serif (SIL OFL). Soft sage and cream. */
+@import url('https://fonts.googleapis.com/css2?family=Young+Serif&display=swap');
+:root{--font:'Young Serif',Georgia,serif;--bg:#eef2e6;--fg:#1f2a1c;--muted:#556150;--accent:#3d6b3a;--warn:#9a3b1f;--ok:#2f6a3a;--hair:#1f2a1c22;--h-weight:400}
+h1{letter-spacing:-.02em;font-weight:400}
+.bar{position:relative;padding:14px 0 18px;display:grid;gap:2px}.bar b{font-size:2rem;font-weight:400}.bar span{color:var(--muted);font-size:.9rem}
+.bar::after{content:"";height:6px;background:linear-gradient(90deg,var(--accent) calc(var(--p)*100%),#1f2a1c1a 0);display:block;margin-top:8px;transition:background .5s}
+.session{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--hair)}
+.session .ttl{flex:1 1 14ch;font-size:1.1rem}.session .tick{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);min-width:6ch}
+.session[data-done=true] .ttl{text-decoration:line-through;text-decoration-thickness:1px;color:var(--muted)}.session .min{font-variant-numeric:tabular-nums;color:var(--muted)}
+.session button{margin:0 8px 0 0;font-size:.85rem}
+@media(prefers-reduced-motion:no-preference){.session{animation:in .5s both}@keyframes in{from{opacity:0;transform:translateX(-8px)}}body{background-image:radial-gradient(circle at 80% 10%,#3d6b3a18,transparent 50%);animation:drift 24s ease-in-out infinite alternate}@keyframes drift{to{background-position:-60px 30px}}}
+@media(prefers-reduced-motion:reduce){.session,body{animation:none!important}}

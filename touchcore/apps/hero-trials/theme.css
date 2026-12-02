@@ -1,0 +1,831 @@
+/* ============================================================
+   Hero Trials · theme.css
+   Gothic-crypt flat redesign — link LAST in <head>
+   One font: Fraunces (variable), Google Fonts import below.
+   ============================================================ */
+
+/* ── Web font ──────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap');
+
+/* ── Custom properties ─────────────────────────────────────── */
+:root {
+  --ht-bg:          #0b0a10;
+  --ht-surface:     #0f0d16;
+  --ht-ink:         #e9e2cf;
+  --ht-muted:       #9a9080;
+  --ht-gold:        #f1e3b0;
+  --ht-violet:      #8b5cf6;
+  --ht-violet-dim:  #6d47d4;
+  --ht-ember:       #d9733a;
+  --ht-hair:        #2a2535;   /* hairline rule colour */
+  --ht-wall:        #17141e;   /* dark stone tile */
+  --ht-gap:         2px;
+  --ht-font:        'Fraunces', Georgia, 'Times New Roman', serif;
+}
+
+/* ── Base font – every element ─────────────────────────────── */
+html,
+body,
+button,
+input,
+select,
+textarea,
+code {
+  font-family: var(--ht-font);
+}
+
+/* ── Page shell ────────────────────────────────────────────── */
+html {
+  background: var(--ht-bg);
+  color: var(--ht-ink);
+}
+
+body {
+  background: var(--ht-bg);
+  color: var(--ht-ink);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ── Ambient layer 1 — moon halo breathing on body::before ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 320px 320px at 76% 12%,
+    #f1e3b018 0%,
+    #f1e3b008 38%,
+    transparent 70%
+  );
+}
+
+/* ── Ambient layer 2 — drifting fog on body::after ─────────── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: -40% -40%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 55% 40% at 50% 50%,
+    #8b5cf610 0%,
+    transparent 70%
+  );
+  filter: blur(48px);
+}
+
+/* Motion: moon halo */
+@keyframes ht-moon-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50%       { opacity: 1;    transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body::before {
+    animation: ht-moon-breathe 9s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+
+/* Motion: drifting fog */
+@keyframes ht-fog-drift {
+  0%   { transform: translate(0,    0); }
+  33%  { transform: translate(5%,  -4%); }
+  66%  { transform: translate(-4%,  6%); }
+  100% { transform: translate(0,    0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body::after {
+    animation: ht-fog-drift 28s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after {
+    animation: none;
+  }
+}
+
+/* Everything real sits above the pseudo layers */
+.topbar,
+.container,
+.footer,
+.skip-link {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Skip link ──────────────────────────────────────────────── */
+.skip-link {
+  background: var(--ht-bg);
+  color: var(--ht-gold);
+  border: 1px solid var(--ht-hair);
+}
+
+/* ── Topbar — quiet hairline bar ────────────────────────────── */
+.topbar {
+  background: transparent;
+  border-bottom: 1px solid var(--ht-hair);
+  backdrop-filter: none;
+  box-shadow: none;
+  color: var(--ht-muted);
+  min-height: 60px;
+}
+
+.product-brand {
+  color: var(--ht-gold);
+  font-family: var(--ht-font);
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  font-variant: small-caps;
+}
+
+.product-brand svg {
+  color: var(--ht-gold);
+  opacity: 0.75;
+}
+
+.product-nav a,
+.topbar a {
+  color: var(--ht-muted);
+  font-family: var(--ht-font);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  transition: color 0.18s;
+}
+
+.product-nav a:hover,
+.topbar a:hover {
+  color: var(--ht-ink);
+}
+
+/* ── Page heading ───────────────────────────────────────────── */
+#levelName {
+  font-family: var(--ht-font);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 7vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: var(--ht-gold);
+  text-shadow: 0 0 60px #f1e3b024;
+  margin: 0 0 10px;
+  font-optical-sizing: auto;
+  /* italic axis for display drama */
+  font-style: italic;
+}
+
+h1.display,
+h2.display {
+  font-family: var(--ht-font);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ht-ink);
+}
+
+h2.display {
+  font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+}
+
+h3 {
+  font-family: var(--ht-font);
+  font-weight: 500;
+  color: var(--ht-muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ── Hero sub ───────────────────────────────────────────────── */
+.hero-sub {
+  font-family: var(--ht-font);
+  font-size: 0.95rem;
+  color: var(--ht-muted);
+  line-height: 1.75;
+  font-weight: 300;
+  font-style: italic;
+}
+
+/* ── Layout — no boxed panels ──────────────────────────────── */
+.layout {
+  gap: 48px;
+  margin-top: 32px;
+}
+
+.panel {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  /* top hairline separates sections */
+  border-top: 1px solid var(--ht-hair);
+  padding-top: 28px;
+}
+
+/* aside gets a left hairline at wider widths */
+@media (min-width: 820px) {
+  .layout aside.panel {
+    border-top: none;
+    border-left: 1px solid var(--ht-hair);
+    padding-top: 0;
+    padding-left: 32px;
+  }
+}
+
+section.panel:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+/* ── Eyebrow ────────────────────────────────────────────────── */
+.eyebrow {
+  font-family: var(--ht-font);
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ht-muted);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+/* ── Pill — small-caps with leading dot ─────────────────────── */
+.pill {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--ht-muted);
+  font-family: var(--ht-font);
+  font-size: 0.65rem;
+  font-variant: small-caps;
+  letter-spacing: 0.18em;
+  padding: 2px 0;
+}
+
+/* leading dot via ::before */
+.pill::before {
+  content: '·\00a0';
+  color: var(--ht-violet);
+}
+
+/* ── Metrics bar ────────────────────────────────────────────── */
+.metrics {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--ht-hair);
+  border-bottom: 1px solid var(--ht-hair);
+  color: var(--ht-muted);
+  font-family: var(--ht-font);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+#hearts {
+  color: var(--ht-ember);
+}
+
+#runes {
+  color: var(--ht-gold);
+}
+
+/* ── Message — plain italic line ────────────────────────────── */
+.message {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ht-muted);
+  font-family: var(--ht-font);
+  font-style: italic;
+  font-size: 0.82rem;
+  font-weight: 300;
+  padding: 8px 0;
+  min-height: 40px;
+  border-top: 1px solid var(--ht-hair);
+  margin-top: 10px;
+}
+
+/* hint text paragraph */
+#hintText {
+  font-family: var(--ht-font);
+  font-style: italic;
+  font-size: 0.8rem;
+  color: var(--ht-muted);
+  margin: 4px 0 0;
+}
+
+/* ── Board ───────────────────────────────────────────────────── */
+.board {
+  background: var(--ht-bg);
+  box-shadow: none;
+  border-radius: 0;
+  border: none;
+  gap: var(--ht-gap);
+  padding: 0;
+  margin: 20px 0;
+  max-width: 440px;
+}
+
+/* ── Cells — flat tonal tiles ───────────────────────────────── */
+.cell {
+  background: #110f19;
+  border: none;
+  border-radius: 2px;
+  color: #2e2a3c;
+  font-family: var(--ht-font);
+  font-size: clamp(18px, 3.5vw, 32px);
+  box-shadow: none;
+}
+
+/* Wall — dark stone hatch */
+.cell.wall {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      #1a1726 0px,
+      #1a1726 3px,
+      #0d0b14 3px,
+      #0d0b14 10px
+    );
+  color: #2a2535;
+  box-shadow: none;
+  border-radius: 2px;
+}
+
+/* Rune — soft glow */
+.cell.rune {
+  background: #12101c;
+  color: var(--ht-gold);
+  text-shadow:
+    0 0 8px #f1e3b060,
+    0 0 20px #f1e3b028;
+  border-radius: 2px;
+}
+
+/* Rune soft pulse animation */
+@keyframes ht-rune-pulse {
+  0%, 100% {
+    text-shadow: 0 0 8px #f1e3b060, 0 0 20px #f1e3b028;
+    opacity: 0.9;
+  }
+  50% {
+    text-shadow: 0 0 14px #f1e3b0aa, 0 0 32px #f1e3b060;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cell.rune {
+    animation: ht-rune-pulse 3.2s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell.rune {
+    animation: none;
+  }
+}
+
+/* Trap — ember danger, no glow except danger colour */
+.cell.trap {
+  background: #140c08;
+  color: var(--ht-ember);
+  text-shadow: 0 0 10px #d9733a50;
+  border-radius: 2px;
+}
+
+/* Portal */
+.cell.portal {
+  background: #110f19;
+  color: var(--ht-violet);
+  text-shadow: 0 0 12px #8b5cf660;
+  border-radius: 2px;
+}
+
+/* Wraith — violet flicker */
+.cell.wraith {
+  background: #0e0c18;
+  color: var(--ht-violet);
+  text-shadow: 0 0 10px #8b5cf680;
+  border-radius: 2px;
+}
+
+@keyframes ht-wraith-flicker {
+  0%, 100% { opacity: 1;    text-shadow: 0 0 10px #8b5cf680; }
+  30%       { opacity: 0.4; text-shadow: 0 0 3px  #8b5cf630; }
+  55%       { opacity: 0.8; text-shadow: 0 0 18px #8b5cf6b0; }
+  75%       { opacity: 0.5; text-shadow: 0 0 5px  #8b5cf640; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cell.wraith {
+    animation: ht-wraith-flicker 3.1s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell.wraith {
+    animation: none;
+  }
+}
+
+/* Hero — pale moon-gold ring, no filled box */
+.cell.hero {
+  background: #110f19;
+  color: var(--ht-ink);
+  box-shadow:
+    inset 0 0 0 2px var(--ht-gold),
+    0 0 16px #f1e3b028;
+  border-radius: 2px;
+  text-shadow: 0 0 8px #f1e3b060;
+}
+
+@keyframes ht-hero-breathe {
+  0%, 100% { box-shadow: inset 0 0 0 2px var(--ht-gold), 0 0 16px #f1e3b028; }
+  50%       { box-shadow: inset 0 0 0 2px var(--ht-gold), 0 0 28px #f1e3b060; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cell.hero {
+    animation: ht-hero-breathe 2.6s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell.hero {
+    animation: none;
+  }
+}
+
+/* ── Directional controls ───────────────────────────────────── */
+.controls button {
+  background: transparent;
+  border: 1px solid var(--ht-hair);
+  border-radius: 2px;
+  color: var(--ht-muted);
+  font-family: var(--ht-font);
+  font-size: 1.1rem;
+  min-height: 46px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.controls button:hover:not(:disabled) {
+  color: var(--ht-gold);
+  border-color: var(--ht-gold);
+}
+
+.controls button:active:not(:disabled) {
+  color: var(--ht-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls button {
+    transition: none;
+  }
+}
+
+/* ── Buttons — flat text-forward with hairline treatment ──── */
+.btn,
+button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--ht-muted);
+  font-family: var(--ht-font);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  min-height: 38px;
+  padding: 6px 12px;
+  text-decoration: none;
+  box-shadow: none;
+  transition: color 0.15s, border-color 0.15s;
+  text-transform: uppercase;
+}
+
+.btn:hover:not(:disabled),
+button:hover:not(:disabled) {
+  color: var(--ht-ink);
+  border-bottom-color: var(--ht-hair);
+  outline: none;
+}
+
+.btn:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ht-gold);
+  outline-offset: 3px;
+}
+
+.btn:disabled,
+button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Primary — slightly more visible, gold underline */
+.btn.primary,
+#next {
+  background: transparent;
+  color: var(--ht-gold);
+  border: none;
+  border-bottom: 1px solid var(--ht-gold);
+}
+
+.btn.primary:hover:not(:disabled),
+#next:hover:not(:disabled) {
+  color: var(--ht-ink);
+  border-bottom-color: var(--ht-ink);
+}
+
+/* Secondary */
+.btn.secondary {
+  background: transparent;
+  color: var(--ht-muted);
+  border: 1px solid var(--ht-hair);
+}
+
+.btn.secondary:hover:not(:disabled) {
+  color: var(--ht-ink);
+  border-color: var(--ht-muted);
+}
+
+/* Ghost */
+.btn.ghost {
+  background: transparent;
+  color: var(--ht-muted);
+  border: none;
+  border-bottom: 1px solid transparent;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  color: var(--ht-ink);
+  border-bottom-color: var(--ht-hair);
+}
+
+/* Summon button — slight violet tint */
+#summon {
+  color: var(--ht-violet);
+  border: 1px solid #8b5cf630;
+}
+#summon:hover:not(:disabled) {
+  color: var(--ht-ink);
+  border-color: var(--ht-violet);
+}
+
+/* ── History panel ──────────────────────────────────────────── */
+.history {
+  max-height: 260px;
+  overflow-y: auto;
+  padding-left: 0;
+  list-style: none;
+  margin: 0;
+}
+
+.history li {
+  font-family: var(--ht-font);
+  font-size: 0.75rem;
+  color: var(--ht-muted);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--ht-hair);
+  font-variant-numeric: tabular-nums;
+}
+
+.history li:first-child {
+  border-top: 1px solid var(--ht-hair);
+}
+
+/* ── Callout ────────────────────────────────────────────────── */
+.callout {
+  background: transparent;
+  border: none;
+  border-left: 1px solid var(--ht-violet);
+  padding: 8px 14px;
+  color: var(--ht-muted);
+  font-family: var(--ht-font);
+  font-size: 0.78rem;
+  font-style: italic;
+  font-weight: 300;
+  margin-top: 20px;
+}
+
+/* ── code ───────────────────────────────────────────────────── */
+code {
+  font-family: var(--ht-font);
+  background: transparent;
+  color: var(--ht-muted);
+  font-size: 0.85em;
+  font-style: italic;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* ── Muted text ─────────────────────────────────────────────── */
+.muted,
+small {
+  color: var(--ht-muted);
+  font-family: var(--ht-font);
+}
+
+/* ── Between / row utility ──────────────────────────────────── */
+.between {
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+/* ── Separator ──────────────────────────────────────────────── */
+.sep {
+  background: var(--ht-hair);
+  height: 1px;
+  margin: 20px 0;
+}
+
+/* ── Epilogue panel ─────────────────────────────────────────── */
+#epilogue {
+  border-top: 1px solid var(--ht-hair);
+  padding-top: 32px;
+  margin-top: 32px;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  border-inline: none;
+}
+
+#epilogue .epilogue-text {
+  color: var(--ht-ink);
+  font-family: var(--ht-font);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+#epilogue .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0;
+  margin-bottom: 24px;
+}
+
+#epilogue .stat {
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--ht-hair);
+  border-radius: 0;
+  padding: 14px 16px;
+  text-align: left;
+}
+
+#epilogue .stat:last-child {
+  border-right: none;
+}
+
+#epilogue .stat strong {
+  display: block;
+  color: var(--ht-gold);
+  font-family: var(--ht-font);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+#epilogue .stat span {
+  display: block;
+  color: var(--ht-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  font-family: var(--ht-font);
+}
+
+#epilogue .crypt-recaps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+#epilogue .crypt-recap {
+  background: transparent;
+  border: none;
+  border-left: none;
+  border-radius: 0;
+  border-top: 1px solid var(--ht-hair);
+  padding: 10px 0;
+  color: var(--ht-muted);
+  font-family: var(--ht-font);
+  font-size: 0.82rem;
+}
+
+#epilogue .crypt-recap:first-child {
+  border-top: none;
+}
+
+#epilogue .crypt-recap strong {
+  color: var(--ht-ink);
+}
+
+#epilogue .eyebrow {
+  margin: 24px 0 10px;
+  border-top: 1px solid var(--ht-hair);
+  padding-top: 20px;
+}
+
+/* ── Footer ─────────────────────────────────────────────────── */
+.footer {
+  border-top: 1px solid var(--ht-hair);
+  color: var(--ht-muted);
+  font-family: var(--ht-font);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  background: transparent;
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+/* ── Focus ring ─────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--ht-gold);
+  outline-offset: 3px;
+}
+
+/* ── Toast ──────────────────────────────────────────────────── */
+.ux-toast {
+  background: var(--ht-surface);
+  border-color: var(--ht-hair);
+  color: var(--ht-ink);
+  font-family: var(--ht-font);
+  border-radius: 2px;
+  box-shadow: 0 8px 40px #0009;
+}
+
+.ux-toast button {
+  background: transparent;
+  color: var(--ht-gold);
+  border-radius: 0;
+  font-family: var(--ht-font);
+}
+
+/* ── Command dialog ─────────────────────────────────────────── */
+.ux-command {
+  background: var(--ht-surface);
+  border-color: var(--ht-hair);
+  color: var(--ht-ink);
+  border-radius: 2px;
+  font-family: var(--ht-font);
+}
+
+.command-search input {
+  font-family: var(--ht-font);
+  color: var(--ht-ink);
+}
+
+.command-option {
+  font-family: var(--ht-font);
+  color: var(--ht-muted);
+}
+
+.command-option[aria-selected=true] {
+  background: #1a1724;
+  color: var(--ht-gold);
+}
+
+.command-footer {
+  color: var(--ht-muted);
+  border-top-color: var(--ht-hair);
+  font-family: var(--ht-font);
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 820px) {
+  .layout {
+    gap: 32px;
+  }
+  .board {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .cell {
+    font-size: 18px;
+  }
+}
+
+/* assistant pass: flatten remaining filled controls, centre board */
+.board{margin-left:auto;margin-right:auto}
+button,.btn,.audio-cue-toggle,.ux-search-trigger,.ux-menu-toggle,.controls button,.btn.secondary,.btn.ghost{background:transparent!important;border:0!important;border-bottom:1px solid #e9e2cf44!important;border-radius:0!important;box-shadow:none!important;color:#f1e3b0}
+button:hover:not(:disabled),.btn:hover:not(:disabled){border-bottom-color:#f1e3b0!important;color:#fff7dc}
+button:focus-visible,.btn:focus-visible{outline:2px solid #f1e3b0;outline-offset:3px}
+button:disabled{color:#9a937f;border-bottom-color:#e9e2cf22!important}
+.ux-search-trigger kbd{background:transparent;border:1px solid #e9e2cf33;border-radius:0}
+.controls{gap:2px}
+#history~*,#message{background:transparent!important;border-left:0!important}
+[data-status]{background:transparent!important;border:0!important;border-top:1px solid #e9e2cf22!important;color:#bdb6a2!important;font-style:italic;font-size:.8rem;padding:8px 0!important}
+#hint{color:#f1e3b0!important}
+
+/* Hint highlight (flat style): the coach marks the control it names until the next state change. */
+.controls button.hint-active,.row .btn.hint-active{color:#f0b36a!important;background:#f0b36a22!important;border-bottom:3px solid #f0b36a!important}

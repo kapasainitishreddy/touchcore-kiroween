@@ -1,0 +1,10 @@
+/* Form Builder: one font, Space Grotesk (SIL OFL). Flat, high-contrast black and lime. */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap');
+:root{--font:'Space Grotesk',system-ui,sans-serif;--bg:#f4f4ef;--fg:#111;--muted:#555;--accent:#3a5a00;--warn:#b3261e;--ok:#2d5a00;--hair:#1111;--h-weight:700}
+h1{letter-spacing:-.05em;text-transform:none;border-bottom:8px solid #c6f432;display:inline-block;padding-bottom:4px}
+.ftitle{font-size:1.6rem;margin:0 0 12px;letter-spacing:-.02em}
+.field{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair)}
+.field label{flex:1 1 14ch;font-weight:700;color:var(--fg);margin:0;font-size:1rem}.field input,.field select{flex:2 1 14ch}
+.field button{margin:0 8px 0 0;font-size:.85rem}
+@media(prefers-reduced-motion:no-preference){h1{background:linear-gradient(90deg,#c6f43255,transparent) no-repeat 0 100%/0 8px;animation:sweep 1.4s ease-out forwards}@keyframes sweep{to{background-size:100% 8px}}.field{animation:in .45s both}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+@media(prefers-reduced-motion:reduce){h1,.field{animation:none!important}}

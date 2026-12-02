@@ -1,0 +1,11 @@
+/* Design Canvas: one font, Syne (SIL OFL). Dark charcoal with coral. */
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=swap');
+:root{--font:'Syne',system-ui,sans-serif;--bg:#17171a;--fg:#ece9e2;--muted:#a5a29a;--accent:#ff8a6b;--warn:#ff8a6b;--ok:#8fe3b0;--hair:#ece9e222;--h-weight:800}
+h1{letter-spacing:-.04em}
+#view svg{width:100%;height:auto;display:block;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.gl{stroke:#ece9e214;stroke-width:1}
+.shape{cursor:pointer;transition:transform .25s}.picked{stroke:#fff;stroke-width:2;stroke-dasharray:4 3}
+.c-coral{fill:#ff8a6b}.c-amber{fill:#f2c14e}.c-mint{fill:#8fe3b0}.c-sky{fill:#7cc4ff}.c-ink{fill:#ece9e2}
+select{color:var(--fg)}select option{background:#17171a;color:var(--fg)}
+@media(prefers-reduced-motion:no-preference){.picked{animation:march 1.2s linear infinite}@keyframes march{to{stroke-dashoffset:-14}}body{background-image:radial-gradient(ellipse at 20% 0,#ff8a6b14,transparent 55%);animation:hue 18s ease-in-out infinite alternate}@keyframes hue{to{background-position:30% 0}}}
+@media(prefers-reduced-motion:reduce){.picked,body{animation:none!important}}
