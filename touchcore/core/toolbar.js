@@ -176,6 +176,43 @@ export function comparisonRows(result) {
   }));
 }
 
+/**
+ * Compare two recorded input paths from the same baseline. Events are the
+ * semantic engine events, not DOM events, so keyboard/click/touch can be
+ * compared without treating different input APIs as different intent.
+ */
+export function compareParitySessions(reference, candidate) {
+  if (!reference || !candidate || !Array.isArray(reference.events) || !Array.isArray(candidate.events)) throw new TypeError('Two recorded parity sessions are required.');
+  if (!sameValue(reference.baselineState, candidate.baselineState)) {
+    return {match: false, firstMismatch: {kind: 'baseline', message: 'The starting states differ, so these recordings are not comparable.'}};
+  }
+  const length = Math.max(reference.events.length, candidate.events.length);
+  for (let index = 0; index < length; index++) {
+    const ref = reference.events[index] ?? null;
+    const cand = candidate.events[index] ?? null;
+    if (!ref || !cand) {
+      const present = ref || cand;
+      const presentLabel = ref ? reference.label : candidate.label;
+      const missingLabel = ref ? candidate.label : reference.label;
+      return {match: false, firstMismatch: {kind: 'missing', index, referenceEvent: ref, candidateEvent: cand, message: 'Event ' + (index + 1) + ': ' + presentLabel + ' emitted ' + describeTraceEvent(present) + '; ' + missingLabel + ' emitted no event.'}};
+    }
+    if (!sameValue(ref, cand)) {
+      return {match: false, firstMismatch: {kind: 'event', index, referenceEvent: ref, candidateEvent: cand, message: 'Event ' + (index + 1) + ': ' + reference.label + ' emitted ' + describeTraceEvent(ref) + '; ' + candidate.label + ' emitted ' + describeTraceEvent(cand) + '.'}};
+    }
+  }
+  if (!sameValue(reference.finalState, candidate.finalState)) {
+    return {match: false, firstMismatch: {kind: 'state', index: length, message: 'Semantic events match (' + length + '), but final state differs.'}};
+  }
+  return {match: true, firstMismatch: null, eventCount: length};
+}
+
+/** Plain-language parity outcome for a status region. */
+export function paritySummary(result) {
+  if (!result || typeof result.match !== 'boolean') throw new TypeError('A parity comparison result is required.');
+  if (!result.match) return result.firstMismatch.message;
+  return 'Semantic events and final state match (' + result.eventCount + ' event' + (result.eventCount === 1 ? '' : 's') + ').';
+}
+
 function formatState(value) {
   try { return JSON.stringify(value, null, 2) ?? String(value); } catch { return String(value); }
 }
@@ -183,7 +220,7 @@ function formatState(value) {
 /** Optional DOM adapter. The event runtime itself has no browser dependency. */
 export function attachReplayTools(engine, {key, host}) {
   const root=document.createElement('section');root.className='engine-tools';
-  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><button class="btn ghost" data-compare disabled>Compare saved branch</button><label class="btn ghost">Import events<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace>Inspect replay states</button></div><label class="row scrub"><span>History</span><input type="range" min="0" max="0" value="0" step="1" data-scrub aria-label="Scrub through your action history"><output data-scrub-out>0 of 0</output></label><p data-status class="muted" role="status"></p><section class="branch-compare" data-compare-panel aria-label="Saved branch comparison" tabindex="-1" hidden><div class="between"><h3 class="eyebrow">Saved branch comparison</h3><button class="btn ghost" data-compare-close type="button">Close</button></div><p class="muted" data-compare-summary role="status" aria-live="polite"></p><div class="row branch-compare-actions"><button class="btn ghost" data-compare-jump type="button" disabled>Go to first divergence</button></div><div data-compare-detail hidden><div class="branch-state"><div><h4 class="eyebrow">Saved branch state</h4><pre data-compare-saved-state></pre></div><div><h4 class="eyebrow">Current state</h4><pre data-compare-current-state></pre></div></div></div><div class="comparison" data-compare-table></div></section><details class="regression-tools" data-regression><summary>Export runnable regression</summary><div class="row"><label>Assertion step <input data-regression-step type="number" min="0" step="1" value="0"></label><button class="btn ghost" data-regression-capture type="button">Capture step</button><button class="btn ghost" data-regression-export type="button" disabled>Export Node test</button></div><p class="muted" data-regression-status role="status"></p><pre class="trace-preview" data-regression-preview hidden></pre></details><pre data-states class="trace-preview" hidden></pre>';
+  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><button class="btn ghost" data-compare disabled>Compare saved branch</button><label class="btn ghost">Import events<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace>Inspect replay states</button></div><label class="row scrub"><span>History</span><input type="range" min="0" max="0" value="0" step="1" data-scrub aria-label="Scrub through your action history"><output data-scrub-out>0 of 0</output></label><p data-status class="muted" role="status"></p><section class="branch-compare" data-compare-panel aria-label="Saved branch comparison" tabindex="-1" hidden><div class="between"><h3 class="eyebrow">Saved branch comparison</h3><button class="btn ghost" data-compare-close type="button">Close</button></div><p class="muted" data-compare-summary role="status" aria-live="polite"></p><div class="row branch-compare-actions"><button class="btn ghost" data-compare-jump type="button" disabled>Go to first divergence</button></div><div data-compare-detail hidden><div class="branch-state"><div><h4 class="eyebrow">Saved branch state</h4><pre data-compare-saved-state></pre></div><div><h4 class="eyebrow">Current state</h4><pre data-compare-current-state></pre></div></div></div><div class="comparison" data-compare-table></div></section><details class="regression-tools" data-regression><summary>Export runnable regression</summary><div class="row"><label>Assertion step <input data-regression-step type="number" min="0" step="1" value="0"></label><button class="btn ghost" data-regression-capture type="button">Capture step</button><button class="btn ghost" data-regression-export type="button" disabled>Export Node test</button></div><p class="muted" data-regression-status role="status"></p><pre class="trace-preview" data-regression-preview hidden></pre></details><details class="parity-lab" data-parity><summary>Input parity lab</summary><p class="muted" data-parity-help></p><div class="row"><button class="btn ghost" data-parity-baseline type="button">Use current state as baseline</button><button class="btn ghost" data-parity-clear type="button">Clear recordings</button></div><div class="row" role="group" aria-label="Record equivalent input path"><button class="btn ghost" data-parity-record="keyboard" type="button">Record keyboard</button><button class="btn ghost" data-parity-record="pointer" type="button">Record click/tap</button><button class="btn ghost" data-parity-record="touch-physical" type="button">Record touch (physical)</button><button class="btn ghost" data-parity-record="touch-emulated" type="button">Record touch (emulated)</button><button class="btn ghost" data-parity-stop type="button" disabled>Stop</button></div><p class="muted" data-parity-status role="status"></p><p class="muted">Touch note: browsers cannot prove physical touch. Use the physical label only on real touch hardware; label DevTools, CDP or synthetic touch as emulated.</p><div class="comparison" data-parity-table></div></details><pre data-states class="trace-preview" hidden></pre>';
   host.append(root);
   instrument(engine, trace, key.includes('hero') ? 'Hero Trials' : key.includes('science') ? 'Science Playground' : 'app');
   const shared=document.createElement('section');shared.className='engine-tools shared-prefs';
@@ -270,6 +307,74 @@ export function attachReplayTools(engine, {key, host}) {
       regressionStatus.textContent='Runnable test exported. Save it in tests/ and run node --test tests/touchcore-'+regression.app+'-regression.test.mjs.';
     }catch(error){regressionStatus.textContent='Export failed: '+error.message;}
   });
+  const parityBox=root.querySelector('[data-parity]'),parityHelp=root.querySelector('[data-parity-help]'),parityStatus=root.querySelector('[data-parity-status]'),parityTable=root.querySelector('[data-parity-table]'),parityStop=root.querySelector('[data-parity-stop]'),parityBaselineButton=root.querySelector('[data-parity-baseline]'),parityClear=root.querySelector('[data-parity-clear]');
+  const parityRecordButtons=[...root.querySelectorAll('[data-parity-record]')];
+  const parityLabels={keyboard:'Keyboard',pointer:'Click/tap','touch-physical':'Touch (physical)','touch-emulated':'Touch (emulated)'};
+  let parityBaseline=null,parityRecording=null;
+  const paritySessions=new Map();
+  parityHelp.textContent=key.includes('hero')?'Record the same action with each path: ArrowRight, the → button, and a rightward board swipe. Each run restarts from the baseline.':key.includes('science')?'Probe ArrowRight and the Farther button both emit NUDGE +0.5. A probe drag emits SET_DISTANCE; compare it with a track click at the same position, not with NUDGE.':'Record the same semantic action with each input path. Each run restarts from the baseline.';
+  const setParityRecordingButtons=disabled=>{for(const button of parityRecordButtons)button.disabled=disabled;};
+  const renderParity=(note='')=>{
+    const sessions=[...paritySessions.values()];
+    if(!sessions.length){
+      parityTable.replaceChildren();
+      parityStatus.textContent=note||(parityBaseline?'Baseline set. Record an input path.':'Set a baseline, then record the same action with each input path.');
+      return;
+    }
+    const reference=sessions[0];
+    const rows=sessions.map(session=>({session,result:compareParitySessions(reference,session)}));
+    const table=document.createElement('table'),caption=document.createElement('caption'),thead=document.createElement('thead'),headRow=document.createElement('tr'),tbody=document.createElement('tbody');
+    caption.textContent='Input parity results. '+reference.label+' is the reference.';
+    for(const label of ['Input path','Semantic events','Final state','Result']){const th=document.createElement('th');th.setAttribute('scope','col');th.textContent=label;headRow.append(th);}
+    thead.append(headRow);
+    rows.forEach(({session,result},index)=>{
+      const tr=document.createElement('tr');
+      if(index>0&&!result.match){tr.className='parity-mismatch';tr.setAttribute('aria-current','step');}
+      const labelCell=document.createElement('td');labelCell.textContent=session.label;tr.append(labelCell);
+      const eventsCell=document.createElement('td');eventsCell.textContent=session.events.length?session.events.map(describeTraceEvent).join(' → '):'No semantic events';tr.append(eventsCell);
+      const stateCell=document.createElement('td');
+      const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');
+      summary.textContent='View state';pre.textContent=formatState(session.finalState);details.append(summary,pre);stateCell.append(details);tr.append(stateCell);
+      const resultCell=document.createElement('td');
+      resultCell.textContent=index===0?'Reference':result.match?'Match':result.firstMismatch.kind==='state'?'State mismatch':'Mismatch at event '+(result.firstMismatch.index+1);
+      tr.append(resultCell);tbody.append(tr);
+    });
+    table.append(caption,thead,tbody);parityTable.replaceChildren(table);
+    if(note)parityStatus.textContent=note;
+    else if(sessions.length<2)parityStatus.textContent=reference.label+' recorded. Record another input path to compare.';
+    else{
+      const mismatch=rows.slice(1).find(row=>!row.result.match);
+      parityStatus.textContent=mismatch?mismatch.session.label+': '+paritySummary(mismatch.result):'All '+sessions.length+' input paths match '+reference.label+': semantic events and final state agree.';
+    }
+  };
+  parityBaselineButton.addEventListener('click',()=>{
+    parityBaseline=engine.export();paritySessions.clear();parityRecording=null;parityStop.disabled=true;setParityRecordingButtons(false);
+    renderParity('Baseline set at step '+engine.position().step+'. Record an input path.');
+  });
+  parityClear.addEventListener('click',()=>{
+    paritySessions.clear();parityRecording=null;parityStop.disabled=true;setParityRecordingButtons(false);
+    renderParity('Recordings cleared. Baseline kept.');
+  });
+  for(const button of parityRecordButtons)button.addEventListener('click',()=>{
+    if(parityRecording)return;
+    const modality=button.dataset.parityRecord;
+    try{
+      if(!parityBaseline){parityBaseline=engine.export();paritySessions.clear();}
+      else engine.import(parityBaseline);
+    }catch(error){parityStatus.textContent='Baseline is no longer compatible: '+error.message;return;}
+    parityRecording={modality,label:parityLabels[modality],startIndex:engine.getEvents().length,baselineState:engine.getState()};
+    parityStop.disabled=false;setParityRecordingButtons(true);
+    parityStatus.textContent='Recording '+parityRecording.label+'. Perform one equivalent action in the app, then Stop.';
+  });
+  parityStop.addEventListener('click',()=>{
+    if(!parityRecording)return;
+    const events=engine.getEvents().slice(parityRecording.startIndex);
+    const session={modality:parityRecording.modality,label:parityRecording.label,baselineState:parityRecording.baselineState,events,finalState:engine.getState()};
+    paritySessions.set(parityRecording.modality,session);
+    const label=parityRecording.label;
+    parityRecording=null;parityStop.disabled=true;setParityRecordingButtons(false);
+    renderParity(events.length?'':label+' recorded no semantic events. Perform an app action while recording.');
+  });
   root.querySelector('[data-redo]').addEventListener('click',()=>{if(!engine.redo())toast('No action to redo.');});
   root.querySelector('[data-fork]').addEventListener('click',()=>{
     branch=engine.fork().export();branchStep=engine.position().step;root.querySelector('[data-return]').disabled=false;compareButton.disabled=false;
@@ -300,5 +405,6 @@ export function attachReplayTools(engine, {key, host}) {
     const stored=save(key,engine.export());root.querySelector('[data-status]').textContent=count+' actions · '+(stored?'checkpoint saved on this device':'storage unavailable; export your events');
     const box=root.querySelector('[data-states]');if(!box.hidden)box.textContent=JSON.stringify(engine.trace(),null,2);
     if(compareOpen)renderComparison();
+    if(parityRecording){const count=Math.max(0,engine.getEvents().length-parityRecording.startIndex);parityStatus.textContent='Recording '+parityRecording.label+': '+count+' semantic event'+(count===1?'':'s')+' captured. Stop when done.';}
   });
 }

@@ -24,3 +24,14 @@ body{overflow-wrap:anywhere}.btn{min-height:44px}.row,.between{flex-wrap:wrap}bu
 .regression-tools .row{margin-top:8px}
 .regression-tools label{display:flex;align-items:center;gap:8px;min-height:44px}
 .regression-tools input[type=number]{width:6em;min-height:44px}
+
+/* Input parity lab (shared replay tools) */
+.parity-lab{margin:12px 0;padding:12px 0;border-top:1px solid #8884}
+.parity-lab summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.parity-lab .row{margin-top:8px}
+.parity-lab .comparison{max-height:300px;overflow:auto}
+.parity-lab table{min-width:560px}
+.parity-lab th,.parity-lab td{padding:7px 8px;font-size:12px;vertical-align:top;text-align:left}
+.parity-lab tr.parity-mismatch{background:#8882;box-shadow:inset 3px 0 0 currentColor}
+.parity-lab pre{max-height:160px;overflow:auto;white-space:pre-wrap;font-size:11px}
+@media(max-width:560px){.parity-lab table{min-width:460px}}

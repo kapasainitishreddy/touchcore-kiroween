@@ -77,6 +77,25 @@ Exact checks run for this feature:
 
 Credit: Kiro Web with Amazon Ergo only. Web search/fetch was used for the primary-source checks above; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed in this session; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
 
+### Input parity lab (Dec 2, Kiro Web + Amazon Ergo)
+The shared replay tools now include an input parity lab for both apps. A baseline is captured once, each recording restores it, and the lab records only real semantic engine events while the user acts through keyboard, click/tap, or touch. It compares event sequences and final state against the first recording and reports the first mismatch (baseline, missing event, event, or final state). It never calls `engine.dispatch` itself. Hero guidance names ArrowRight / the → button / a rightward swipe; Science guidance names probe ArrowRight and Farther for `NUDGE +0.5`, and warns that probe drag emits `SET_DISTANCE`, so it must be compared with a track click at the same position rather than with NUDGE.
+
+Touch is explicitly labelled physical or emulated. The panel states that browsers cannot prove physical touch, so DevTools, CDP or synthetic touch must be labelled emulated. Results use a caption, scoped headers, a status region and mismatch row markers; controls are native buttons with 44px targets and the table scrolls on narrow screens.
+
+Primary sources and concrete decisions:
+- W3C WCAG 2.2 Understanding 4.1.3 Status Messages: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html and What's new in WCAG 2.2: https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/ (verified through W3C search records; direct fetch returned 403). Decisions: recording/comparison outcomes use `role="status"`; controls stay native and keyboard reachable; touch targets use the 44px house rule.
+- Playwright input and touch documentation: https://playwright.dev/docs/input, https://playwright.dev/docs/api/class-touchscreen and https://playwright.dev/docs/touch-events (verified through Playwright search records). Decision: browser verification should use real keyboard/mouse/touch input paths where the environment allows it, and any CDP/DevTools touch must be reported as emulated. Playwright is a reference only here; it is not a dependency. Its Apache-2.0 license is visible in the official repository: https://github.com/microsoft/playwright/blob/main/LICENSE. No Playwright code was copied.
+
+Exact checks run for this feature:
+- `node --test tests/touchcore-parity-lab.test.mjs`: 11 tests, 11 pass, 0 fail.
+- `npm test`: 234 tests, 234 pass, 0 fail.
+- `npm run build`: "Built TouchCore into public/".
+- `git diff --check`: clean.
+- Coverage includes matching real Hero and Science reducer outcomes, a deliberate non-equivalence (drag `SET_DISTANCE` vs `NUDGE`), first event/missing/state/baseline mismatches, no synthetic `engine.dispatch` in the recorder, accessible touch labels, and responsive offline styles.
+- Real-browser input verification is attempted separately in this session; no browser result is claimed in this entry yet.
+
+Credit: Kiro Web with Amazon Ergo only. Web search/fetch was used for the primary-source checks above; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
+
 ### Kiro drafted adversarial seek tests (Dec 2)
 One Kiro CLI request (read-only) drafted tests/touchcore-seek-adversarial.test.mjs: 21 tests of seek combined with fork, export/import, trace, reset, the event cap, undo and getEvents aliasing. Kiro could not write the file (tool permissions in non-interactive mode), so it returned the code and the assistant saved it unchanged. All 21 passed on the first run. Assistant mutation checks of engine.js: seven real breaks, each caught by these tests. Three of them (history cap off by one, getEvents returning the internal array, import keeping the old redo future) were NOT caught by the assistant's own seek tests, so the Kiro draft added real coverage. Meter after the request: Credits (43.75 of 50 covered in plan), 87.5%
 

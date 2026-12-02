@@ -21,6 +21,8 @@ These are author-prepared handoff tasks, not a record of Kiro execution.
   probes). See git history for the exact commits and the review trail.
 - [x] Export real replay sessions as runnable Node regressions (Dec 2).
   Shared toolbar capture at a timeline step, real reducer/validator imports, passing and deliberately failing first-step diagnostics, and child-process execution tests for both apps.
+- [x] Add the input parity lab (Dec 2).
+  Records real keyboard, click/tap and explicitly labelled physical/emulated touch actions from one baseline; compares semantic events and final state with first-mismatch reporting for both apps.
 - [ ] Run live-origin cross-browser and real-device acceptance tests.
 - [ ] Collect real user feedback and improve the primary workflow.
 - [ ] Finish independent category demo, source packaging and submission materials.
