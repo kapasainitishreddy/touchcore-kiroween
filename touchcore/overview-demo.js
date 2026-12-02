@@ -52,12 +52,12 @@ export function attachOverviewDemo(hostSelector) {
       </div>
 
       <div class="proof-replay">
-        <button class="proof-btn proof-replay-btn" aria-label="Replay all actions from start">Replay</button>
+        <button class="proof-btn proof-replay-btn" aria-label="Replay events to selected step">Replay to step</button>
         <code class="proof-replay-output" role="status" aria-live="polite" aria-atomic="true">—</code>
       </div>
 
       <div class="proof-seek">
-        <label for="proof-scrub" class="proof-label">Scrub through history:</label>
+        <label for="proof-scrub" class="proof-label">Scrub through history (adjusts replay scope):</label>
         <input
           type="range"
           id="proof-scrub"
@@ -65,7 +65,7 @@ export function attachOverviewDemo(hostSelector) {
           max="0"
           value="0"
           step="1"
-          aria-label="Scrub through action history to any step"
+          aria-label="Scrub through action history to any step; Replay button shows state at selected step"
           disabled
         >
         <output for="proof-scrub" class="proof-output" id="proof-step-status" role="status">0 of 0</output>
@@ -154,12 +154,20 @@ export function attachOverviewDemo(hostSelector) {
     }
   });
 
-  // Replay action: show engine trace output
+  // Replay action: show engine trace output scoped to current scrubber position
   replayBtn.addEventListener('click', () => {
+    const pos = engine.position();
+    const selectedStep = Number(scrub.value); // Current scrubber position
     const trace = engine.trace();
-    const finalStep = trace[trace.length - 1];
-    if (finalStep) {
-      replayOut.textContent = `Replayed ${trace.length - 1} actions → ${JSON.stringify(finalStep.state)}`;
+
+    // Show trace up to the selected step
+    if (selectedStep === 0) {
+      // At step 0: show initial state only
+      replayOut.textContent = `Step 0: ${JSON.stringify(trace[0].state)}`;
+    } else if (selectedStep > 0 && selectedStep <= trace.length - 1) {
+      // At any step: show that step's state with count of actions
+      const stepTrace = trace[selectedStep];
+      replayOut.textContent = `Replayed ${selectedStep} action${selectedStep === 1 ? '' : 's'} → ${JSON.stringify(stepTrace.state)}`;
     } else {
       replayOut.textContent = 'No actions to replay';
     }
