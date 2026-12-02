@@ -229,6 +229,11 @@ h1,h2,.display{font-family:var(--ov-font)!important;letter-spacing:-.045em;font-
   outline-offset: 3px;
 }
 
+.proof-seek input[type="range"]:focus-visible {
+  outline: 2px solid var(--ov-teal);
+  outline-offset: 3px;
+}
+
 .proof-output {
   font-size: 12px;
   color: var(--ov-ink);
@@ -236,7 +241,72 @@ h1,h2,.display{font-family:var(--ov-font)!important;letter-spacing:-.045em;font-
   font-variant-numeric: tabular-nums;
 }
 
-.proof-state {
+.proof-replay {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.proof-replay-btn {
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ov-ink);
+  background: transparent;
+  border: 1px solid var(--ov-teal);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proof-replay-btn {
+    transition: none;
+  }
+}
+
+.proof-replay-btn:hover {
+  background: var(--ov-teal);
+  color: var(--ov-paper);
+}
+
+.proof-replay-btn:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proof-replay-btn:active {
+    transform: none;
+  }
+}
+
+.proof-replay-btn:focus-visible {
+  outline: 2px solid var(--ov-teal);
+  outline-offset: 2px;
+}
+
+.proof-replay-output {
+  font-size: 12px;
+  font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+  background: transparent;
+  color: var(--ov-teal);
+  padding: 0;
+  overflow-x: auto;
+  word-break: break-all;
+  min-height: 1.5em;
+}
+
+@media (max-width: 600px) {
+  .proof-replay {
+    grid-template-columns: 1fr;
+  }
+
+  .proof-replay-btn {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}
   display: grid;
   gap: 8px;
   padding: 12px;

@@ -16,17 +16,17 @@ const counterReducer = (state, event) => {
 // Validator: only allow these two actions
 const validate = (type, payload) => ['INCREMENT', 'DECREMENT'].includes(type);
 
-// Create engine with minimal state
-const engine = createEngine({
-  initialState: { count: 0 },
-  reducer: counterReducer,
-  validate,
-  maxEvents: 50
-});
-
 export function attachOverviewDemo(hostSelector) {
   const host = $(hostSelector);
   if (!host) return;
+
+  // Create engine for this instance (not module-global)
+  const engine = createEngine({
+    initialState: { count: 0 },
+    reducer: counterReducer,
+    validate,
+    maxEvents: 50
+  });
 
   // Build HTML for the demo
   const demo = document.createElement('div');
@@ -34,109 +34,147 @@ export function attachOverviewDemo(hostSelector) {
   demo.innerHTML = `
     <div class="proof-container">
       <div class="proof-display">
-        <div class="proof-counter" role="status" aria-live="polite" aria-label="Counter value">0</div>
-        <div class="proof-hint">Tap buttons or use ← → keys</div>
+        <div class="proof-counter" role="status" aria-live="polite" aria-atomic="true">0</div>
+        <div class="proof-hint">Tap buttons or use arrow keys within controls</div>
       </div>
-      
-      <div class="proof-controls">
-        <button class="proof-btn proof-dec" aria-label="Decrement counter">←</button>
-        <button class="proof-btn proof-inc" aria-label="Increment counter">→</button>
+
+      <div class="proof-controls" role="group" aria-labelledby="proof-controls-label">
+        <span class="proof-label" id="proof-controls-label">Record:</span>
+        <button class="proof-btn proof-dec" aria-label="Decrement counter, left arrow">←</button>
+        <button class="proof-btn proof-inc" aria-label="Increment counter, right arrow">→</button>
       </div>
-      
+
       <div class="proof-history">
         <div class="proof-actions">
-          <span class="proof-label">Actions:</span>
-          <div class="proof-timeline" role="log" aria-label="Action history"></div>
+          <span class="proof-label" id="proof-timeline-label">Actions:</span>
+          <div class="proof-timeline" role="log" aria-labelledby="proof-timeline-label"></div>
         </div>
       </div>
-      
+
+      <div class="proof-replay">
+        <button class="proof-btn proof-replay-btn" aria-label="Replay all actions from start">Replay</button>
+        <code class="proof-replay-output" role="status" aria-live="polite" aria-atomic="true">—</code>
+      </div>
+
       <div class="proof-seek">
         <label for="proof-scrub" class="proof-label">Scrub through history:</label>
-        <input 
-          type="range" 
-          id="proof-scrub" 
-          min="0" 
-          max="0" 
-          value="0" 
-          step="1" 
-          aria-label="Scrub through counter history"
+        <input
+          type="range"
+          id="proof-scrub"
+          min="0"
+          max="0"
+          value="0"
+          step="1"
+          aria-label="Scrub through action history to any step"
           disabled
         >
-        <output for="proof-scrub" class="proof-output">0 of 0</output>
+        <output for="proof-scrub" class="proof-output" id="proof-step-status" role="status">0 of 0</output>
       </div>
-      
+
       <div class="proof-state">
-        <span class="proof-label">State:</span>
-        <code class="proof-json">{"count":0}</code>
+        <span class="proof-label" id="proof-state-label">Current state:</span>
+        <code class="proof-json" role="status" aria-labelledby="proof-state-label" aria-atomic="true">{"count":0}</code>
       </div>
     </div>
   `;
   host.append(demo);
 
-  // Wire up controls
+  // Query DOM once
   const display = demo.querySelector('.proof-counter');
   const timeline = demo.querySelector('.proof-timeline');
   const scrub = demo.querySelector('#proof-scrub');
-  const scrubOut = demo.querySelector('.proof-output');
+  const scrubOut = demo.querySelector('#proof-step-status');
   const stateCode = demo.querySelector('.proof-json');
+  const replayBtn = demo.querySelector('.proof-replay-btn');
+  const replayOut = demo.querySelector('.proof-replay-output');
   const decBtn = demo.querySelector('.proof-dec');
   const incBtn = demo.querySelector('.proof-inc');
+  const controlsContainer = demo.querySelector('.proof-controls');
 
-  // Update display when state changes
-  const updateDisplay = () => {
-    const state = engine.getState();
-    const events = engine.getEvents();
+  // Single render function, triggered by engine subscription
+  const render = (state, stepCount) => {
     const pos = engine.position();
-    
+    const events = engine.getEvents();
+
+    // Display: counter value
     display.textContent = state.count;
+
+    // State code
     stateCode.textContent = JSON.stringify(state);
+
+    // Scrubber bounds and position
     scrub.max = String(pos.total);
     scrub.value = String(pos.step);
     scrub.disabled = pos.total === 0;
     scrubOut.textContent = `${pos.step} of ${pos.total}`;
-    
-    // Update timeline with last 5 actions
+
+    // Timeline: last 5 actions with accessibility info
     const recentEvents = events.slice(-5);
-    timeline.innerHTML = recentEvents.length === 0 
+    timeline.innerHTML = recentEvents.length === 0
       ? '<span class="proof-empty">(no actions yet)</span>'
       : recentEvents.map((e, i) => {
-          const isActive = i === recentEvents.length - 1 && events.length === pos.step;
-          return `<span class="proof-action ${isActive ? 'active' : ''}" title="Action ${events.length - recentEvents.length + i + 1}">${e.type === 'INCREMENT' ? '↑' : '↓'}</span>`;
+          const eventNum = events.length - recentEvents.length + i + 1;
+          const isActive = eventNum === pos.step;
+          const icon = e.type === 'INCREMENT' ? '↑' : '↓';
+          return `<span class="proof-action ${isActive ? 'active' : ''}" role="img" aria-label="Action ${eventNum}: ${e.type}">${icon}</span>`;
         }).join('');
+
+    // Replay output cleared (ready for next replay)
+    replayOut.textContent = '—';
   };
 
   // Dispatch helper
   const dispatch = (type) => {
-    if (engine.dispatch(type, {})) {
-      updateDisplay();
-    }
+    engine.dispatch(type, {});
   };
 
   // Button handlers
   decBtn.addEventListener('click', () => dispatch('DECREMENT'));
   incBtn.addEventListener('click', () => dispatch('INCREMENT'));
 
-  // Keyboard support (← and → arrows)
-  bindDirections(demo, (direction) => {
-    if (direction === 'left') dispatch('DECREMENT');
-    if (direction === 'right') dispatch('INCREMENT');
-  }, { swipe: false, onInput: () => {} });
+  // Keyboard support scoped to controls only
+  // Only intercept arrow keys within the controls container
+  const handleControlsKeydown = (event) => {
+    if (event.key === 'ArrowLeft' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      dispatch('DECREMENT');
+    } else if (event.key === 'ArrowRight' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      dispatch('INCREMENT');
+    }
+  };
+  controlsContainer.addEventListener('keydown', handleControlsKeydown);
 
-  // Scrubber (seek through history)
+  // Scrubber (seek through history) with feedback
   scrub.addEventListener('input', () => {
     try {
       engine.seek(Number(scrub.value));
-      updateDisplay();
     } catch (e) {
       // Invalid seek, ignore
     }
   });
 
-  // Subscribe to engine changes
-  engine.subscribe(() => updateDisplay());
+  // Replay action: show engine trace output
+  replayBtn.addEventListener('click', () => {
+    const trace = engine.trace();
+    const finalStep = trace[trace.length - 1];
+    if (finalStep) {
+      replayOut.textContent = `Replayed ${trace.length - 1} actions → ${JSON.stringify(finalStep.state)}`;
+    } else {
+      replayOut.textContent = 'No actions to replay';
+    }
+  });
+
+  // Teardown cleanup
+  const teardown = () => {
+    controlsContainer.removeEventListener('keydown', handleControlsKeydown);
+  };
+
+  // Subscribe to engine: single render trigger
+  const unsubscribe = engine.subscribe(render);
 
   // Initial render
-  updateDisplay();
+  render(engine.getState(), 0);
 
-  return { engine, demo };
+  return { engine, demo, teardown, unsubscribe };
 }
