@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { sha256, exportAudit, verifyAudit, chainHashes, GENESIS, genesisFor } from '../touchcore/recipes/shared/hashchain.js';
 import * as A from '../touchcore/recipes/approval-ledger/logic.js';
 import * as S from '../touchcore/recipes/spec-task-log/logic.js';
@@ -95,7 +95,12 @@ test('config guard: deterministic checks, fixes pass, bad values rejected, tampe
 test('structure: exactly two designated apps; recipes live elsewhere; engine imported unchanged', () => {
   const root = new URL('../touchcore/', import.meta.url);
   const dirs = readdirSync(new URL('apps/', root)).filter(n => statSync(new URL('apps/' + n, root)).isDirectory()).sort();
-  assert.deepEqual(dirs, ['hero-trials', 'science-playground']);
+  // Generated third apps are expected user output of `npm run create:app`, not extra
+  // designated Skeleton Crew apps. Any other unexpected folder still fails.
+  const isGenerated = d => existsSync(new URL(`apps/${d}/package.json`, root)) && /created by the TouchCore app generator/.test(readFileSync(new URL(`apps/${d}/README.md`, root), 'utf8'));
+  const generated = dirs.filter(isGenerated);
+  assert.deepEqual(dirs.filter(d => !generated.includes(d)), ['hero-trials', 'science-playground']);
+  for (const d of generated) assert.match(readFileSync(new URL(`apps/${d}/app.js`, root), 'utf8'), /from '\.\.\/\.\.\/core\/engine\.js'/, d + ' must import the shared engine');
   assert.deepEqual(readdirSync(new URL('recipes/', root)).filter(n => statSync(new URL('recipes/' + n, root)).isDirectory()).sort(), ['approval-ledger', 'config-guard', 'data-notebook', 'design-canvas', 'form-builder', 'shared', 'spec-task-log', 'study-planner']);
   for (const f of ['approval-ledger', 'spec-task-log', 'config-guard', 'data-notebook', 'form-builder', 'design-canvas', 'study-planner']) assert.match(readFileSync(new URL('recipes/' + f + '/logic.js', root), 'utf8'), /from '\.\.\/\.\.\/core\/engine\.js'/);
   const code = ['shared/hashchain.js', 'approval-ledger/logic.js', 'spec-task-log/logic.js', 'config-guard/logic.js', 'data-notebook/logic.js', 'form-builder/logic.js', 'design-canvas/logic.js', 'study-planner/logic.js'].map(f => readFileSync(new URL('recipes/' + f, root), 'utf8')).join('\n');

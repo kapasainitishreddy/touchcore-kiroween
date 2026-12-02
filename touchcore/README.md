@@ -69,6 +69,7 @@ npm start
 | `http://localhost:8080/touchcore/` | Framework overview |
 | `http://localhost:8080/touchcore/apps/hero-trials/` | App A |
 | `http://localhost:8080/touchcore/apps/science-playground/` | App B |
+| `http://localhost:8080/touchcore/start/` | Generate a third app |
 
 ---
 
@@ -81,6 +82,8 @@ npm run create:app -- "Field Notes" field-notes
 ```
 
 The generator creates `touchcore/apps/field-notes/` with its own reducer, accessible increment/decrement/undo/redo controls, event export, ES-module package metadata and a README. It rejects invalid or path-traversal slugs, escapes the app name before writing HTML and will not overwrite an existing app. Open the generated page in a browser before using it as a demo.
+
+The [Start with TouchCore](start/index.html) page gives the same generate-and-run path with a two-minute QA route and a same-core-API comparison against Hero Trials and Science Lab. The generated app links back to both reference apps and imports the same `touchcore/core/engine.js`.
 
 ---
 

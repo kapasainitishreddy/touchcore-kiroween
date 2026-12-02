@@ -10,7 +10,7 @@ import {dirname, join} from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'touchcore');
 const read = p => readFileSync(join(root, p), 'utf8');
 
-const pages = ['index.html', 'apps/hero-trials/index.html', 'apps/science-playground/index.html'];
+const pages = ['index.html', 'apps/hero-trials/index.html', 'apps/science-playground/index.html', 'start/index.html'];
 
 test('every TouchCore page has a skip link targeting #main', () => {
   for (const p of pages) {
