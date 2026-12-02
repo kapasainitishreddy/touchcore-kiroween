@@ -1,5 +1,5 @@
 /* TouchCore: public assets only. Personal documents never enter this cache. */
-const CACHE="touchcore-c559493505fa56",PREFIX="touchcore-";
+const CACHE="touchcore-035eed9f50cb5b",PREFIX="touchcore-";
 const FILES=[
   "ATTRIBUTION.md",
   "MEDIA_REVIEW.json",
@@ -88,6 +88,7 @@ const FILES=[
   "touchcore/recipes/study-planner/index.html",
   "touchcore/recipes/study-planner/logic.js",
   "touchcore/recipes/study-planner/theme.css",
+  "touchcore/start/index.html",
   "touchcore/templates/starter-app/app.js",
   "touchcore/templates/starter-app/index.html",
   "touchcore/templates/starter-app/reducer.js",
