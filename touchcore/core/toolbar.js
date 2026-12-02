@@ -7,7 +7,7 @@ export const trace = createTrace();
 /** Optional DOM adapter. The event runtime itself has no browser dependency. */
 export function attachReplayTools(engine, {key, host}) {
   const root=document.createElement('section');root.className='engine-tools';
-  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><label class="btn ghost">Import events<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace>Inspect replay states</button></div><p data-status class="muted" role="status"></p><pre data-states class="trace-preview" hidden></pre>';
+  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><label class="btn ghost">Import events<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace>Inspect replay states</button></div><label class="row scrub"><span>History</span><input type="range" min="0" max="0" value="0" step="1" data-scrub aria-label="Scrub through your action history"><output data-scrub-out>0 of 0</output></label><p data-status class="muted" role="status"></p><pre data-states class="trace-preview" hidden></pre>';
   host.append(root);
   instrument(engine, trace, key.includes('hero') ? 'Hero Trials' : key.includes('science') ? 'Science Playground' : 'app');
   const shared=document.createElement('section');shared.className='engine-tools shared-prefs';
@@ -35,7 +35,10 @@ export function attachReplayTools(engine, {key, host}) {
     try{const file=e.target.files[0];if(!file)return;if(file.size>500000)throw new Error('Maximum replay size is 500 KB.');engine.import(JSON.parse(await file.text()));toast('Event replay verified and restored.');}
     catch(error){toast('Import rejected: '+error.message);}finally{e.target.value='';}
   });
+  const scrub=root.querySelector('[data-scrub]'),scrubOut=root.querySelector('[data-scrub-out]');
+  scrub.addEventListener('input',()=>{try{engine.seek(Number(scrub.value));}catch(error){toast('Could not move: '+error.message);}});
   return engine.subscribe((state,count)=>{
+    const pos=engine.position();scrub.max=String(pos.total);scrub.value=String(pos.step);scrub.disabled=pos.total===0;scrubOut.textContent=pos.step+' of '+pos.total;
     const stored=save(key,engine.export());root.querySelector('[data-status]').textContent=count+' actions · '+(stored?'checkpoint saved on this device':'storage unavailable; export your events');
     const box=root.querySelector('[data-states]');if(!box.hidden)box.textContent=JSON.stringify(engine.trace(),null,2);
   });

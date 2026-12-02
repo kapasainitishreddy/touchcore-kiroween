@@ -49,6 +49,18 @@ export function createEngine({ initialState, reducer, validate = () => true, max
       notify();
       return true;
     },
+    position: () => ({ step: events.length, total: events.length + future.length }),
+    /** Move to step n of the full timeline (undone steps included). Nothing is lost: later steps stay available to redo. */
+    seek(n) {
+      const all = [...events, ...future.slice().reverse()];
+      if (!Number.isInteger(n) || n < 0 || n > all.length) throw new RangeError('Step is outside the timeline.');
+      if (n === events.length) return false;
+      const target = all.slice(0, n);
+      const next = replay(target); // verify before changing anything
+      events = target; future = all.slice(n).reverse(); state = next;
+      notify();
+      return true;
+    },
     reset() { events = []; future = []; state = structuredClone(baseline); notify(); },
     trace() {
       let cursor = structuredClone(baseline);

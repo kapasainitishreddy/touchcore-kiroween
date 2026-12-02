@@ -42,6 +42,7 @@ counter.import(exported); // Replays validated events atomically.
 - Semantic dispatch, pure reducers, bounded event history and subscriptions.
 - Undo, redo, reset, deterministic replay traces and defensively copied state.
 - Atomic import validation, JSON exports, independent branches and local checkpoints.
+- History scrubber: `engine.seek(n)` and `engine.position()` move to any step of the timeline, including undone steps, without losing them (redo still works); the target is replayed before anything changes. Both apps show it as a slider under the replay buttons.
 - Swipe/pointer and accessible keyboard-direction adapters (`bindDirections`).
 - Shared interaction settings (in both apps): a tap mode that turns off dragging and swiping so every task is done with taps, buttons or the keyboard, stored once and read by both apps; and an optional live inspector that lists each real action as input, action, handler and outcome.
 - Interruptions: a swipe in progress is dropped when the window loses focus or the page is hidden, a cancelled pointer commits nothing, and `bindDirections` returns a teardown that removes every listener.

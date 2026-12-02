@@ -34,3 +34,6 @@ Requests used Kiro CLI and Kiro Web. Credits came from the included hackathon bo
 
 ## Limits
 These are Kiro-assisted, assistant-corrected contributions, not Kiro authorship of any whole product. Judges decide whether Kiro use is sufficient. Only listed use is claimed.
+
+## History scrubber (Dec 2, assistant work, no Kiro used)
+Kiro was signed out while this was built, so none of it is Kiro work. The assistant added `engine.seek(n)` / `engine.position()` to the core and a slider in the shared replay tools, plus tests/touchcore-seek.test.mjs (11 tests). Six deliberate breaks of engine.js (wrong redo order, replaying the wrong list, loosened range check, no same-step guard, history not updated, no notification) each failed at least one test. Browser check on Science Playground: five actions, slider to step 2 shows the two-action state and one table row, step 0 the empty state, step 5 restores it, a new action from step 3 drops the abandoned future (4 of 4) and survives a reload.
