@@ -46,6 +46,21 @@ Exact checks run in this session:
 - Coverage: `tests/touchcore-branch-compare.test.mjs` (identical traces, action and state divergence, either trace ending first, baseline divergence, invalid/foreign records, no mutation, malformed input, accessible UI contract, responsive CSS and offline cache allowlist).
 - Offline: no new runtime files; `shared/base.css` and `touchcore/core/toolbar.js` are already in the service-worker allowlist, and `CACHE` moved to `touchcore-04e5793dd73c39` so existing offline clients refresh them.
 
+### Compare saved branch refinement (Dec 2, Kiro Web + Amazon Ergo)
+One judge-focused refinement pass on the existing `feat/compare-saved-branch` branch. Evidence first: probing the committed comparison with structured-cloneable state showed `Date`, `Map`, `Set`, `RegExp`, wrapper and `ArrayBuffer` values all reported as identical even when different, because the old equality only inspected enumerable keys. That is a real correctness gap for the engine's supported state model, not a new feature.
+
+Change: `sameValue` in `touchcore/core/toolbar.js` now compares Date time, RegExp source/flags/lastIndex, Map entries, Set values, ArrayBuffer/DataView bytes, typed-array type and elements, Number/String/Boolean/BigInt wrappers, and Error name/message. Two WeakMaps enforce a one-to-one object mapping, so cycles and alias topology are compared rather than ignored. No UI, app, dependency or service-worker changes were needed.
+
+Exact checks run in this pass:
+- `node --test tests/touchcore-branch-compare.test.mjs`: 19 tests, 19 pass, 0 fail.
+- `npm test`: 217 tests, 217 pass, 0 fail.
+- `npm run build`: "Built TouchCore into public/".
+- `git diff --check`: clean.
+- New regression coverage: 5 tests (built-in states with no enumerable keys, Map/Set content and object members, binary bytes/view type, alias topology, and an end-to-end Map/Set/Date reducer branch comparison).
+- Diff review caught and removed a duplicated test block before the final run.
+
+Credit: Kiro Web with Amazon Ergo only; no Kiro CLI, IDE, spec-to-code, hook, subagent or Playwright/MCP call in this pass. Per-session credit estimate: 0 Kiro CLI requests; Kiro Web metering is not exposed, so no numeric credit burn is claimed. The last verified TouchCore category figure remains 49.11 bonus credits before this pass; no new verified spend or remaining-balance claim is made. Commit: the refinement commit on `feat/compare-saved-branch` (exact hash in the session report).
+
 ### Kiro drafted adversarial seek tests (Dec 2)
 One Kiro CLI request (read-only) drafted tests/touchcore-seek-adversarial.test.mjs: 21 tests of seek combined with fork, export/import, trace, reset, the event cap, undo and getEvents aliasing. Kiro could not write the file (tool permissions in non-interactive mode), so it returned the code and the assistant saved it unchanged. All 21 passed on the first run. Assistant mutation checks of engine.js: seven real breaks, each caught by these tests. Three of them (history cap off by one, getEvents returning the internal array, import keeping the old redo future) were NOT caught by the assistant's own seek tests, so the Kiro draft added real coverage. Meter after the request: Credits (43.75 of 50 covered in plan), 87.5%
 
