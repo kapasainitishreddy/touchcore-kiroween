@@ -74,6 +74,7 @@ Exact checks run for this feature:
 - `npm test`: 223 tests, 223 pass, 0 fail.
 - `npm run build`: "Built TouchCore into public/".
 - `git diff --check`: clean.
+- Commit: `91ab45e`. Real-browser UI coverage: blocked; see "Browser verification attempt" below.
 
 Credit: Kiro Web with Amazon Ergo only. Web search/fetch was used for the primary-source checks above; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed in this session; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
 
@@ -92,7 +93,8 @@ Exact checks run for this feature:
 - `npm run build`: "Built TouchCore into public/".
 - `git diff --check`: clean.
 - Coverage includes matching real Hero and Science reducer outcomes, a deliberate non-equivalence (drag `SET_DISTANCE` vs `NUDGE`), first event/missing/state/baseline mismatches, no synthetic `engine.dispatch` in the recorder, accessible touch labels, and responsive offline styles.
-- Real-browser input verification is attempted separately in this session; no browser result is claimed in this entry yet.
+- Real-browser input verification: blocked; see "Browser verification attempt" below. No browser parity run is claimed.
+- Commit: `4b487fc`.
 
 Credit: Kiro Web with Amazon Ergo only. Web search/fetch was used for the primary-source checks above; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
 
@@ -111,9 +113,28 @@ Exact checks run for this feature:
 - `npm run build`: "Built TouchCore into public/".
 - `git diff --check`: clean.
 - Coverage includes current/v1/legacy round-trips, bounded migration, future-version rejection, malformed/foreign/wrong-app errors, preview purity, atomic apply, app export wiring and offline cache allowlist.
-- Real-browser legacy import/preview/commit verification is attempted separately in this session; no browser result is claimed in this entry yet.
+- Real-browser legacy import/preview/commit verification: blocked; see "Browser verification attempt" below. No browser replay run is claimed.
+- Commit: `68cfec2`.
 
 Credit: Kiro Web with Amazon Ergo only. Web search/fetch was used for the primary-source checks above; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
+
+### Browser verification attempt and final checks (Dec 2, Kiro Web + Amazon Ergo)
+Real-browser UI tests were requested for all three workflows. They could not be executed in this sandbox, and no browser result is claimed. Evidence of the blocker:
+- The Playwright power's browser backend refused `http://127.0.0.1:8123` and `http://169.254.255.194:8124`; `http://host.docker.internal:8124` returned 403.
+- `browser_run_code_unsafe` and `browser_evaluate` returned schema errors (`tool_id` required), and a local data-URL harness could not be transferred reliably through the browser tool's URL argument.
+- No Chromium/Firefox binary is installed, and `npm view playwright` is blocked by registry policy (403).
+What did run: real child-process execution of the exported Hero and Science tests (passing and deliberately failing paths), reducer-level parity tests, migration/preview/atomic-apply tests, accessibility/offline source contracts, the full suite and the build.
+
+Final checks on `feat/compare-saved-branch`:
+- `node --test tests/touchcore-regression-export.test.mjs`: 6 tests, 6 pass, 0 fail.
+- `node --test tests/touchcore-parity-lab.test.mjs`: 11 tests, 11 pass, 0 fail.
+- `node --test tests/touchcore-replay-migrations.test.mjs`: 11 tests, 11 pass, 0 fail.
+- `npm test`: 245 tests, 245 pass, 0 fail.
+- `npm run build`: "Built TouchCore into public/".
+- `git diff --check`: clean.
+- Commits in order: `91ab45e` (replay to runnable regression), `4b487fc` (input parity lab), `68cfec2` (versioned replays).
+
+Credit: Kiro Web with Amazon Ergo only. The Playwright power was attempted for browser verification, and web search/fetch was used for primary sources. No external model, subagent, CLI or IDE request was made. Exact Kiro credit metering is not exposed in this session; the last verified TouchCore category figure remains 49.11 before this session, so no new numeric spend or remaining-balance claim is made against the 210-credit ceiling.
 
 ### Kiro drafted adversarial seek tests (Dec 2)
 One Kiro CLI request (read-only) drafted tests/touchcore-seek-adversarial.test.mjs: 21 tests of seek combined with fork, export/import, trace, reset, the event cap, undo and getEvents aliasing. Kiro could not write the file (tool permissions in non-interactive mode), so it returned the code and the assistant saved it unchanged. All 21 passed on the first run. Assistant mutation checks of engine.js: seven real breaks, each caught by these tests. Three of them (history cap off by one, getEvents returning the internal array, import keeping the old redo future) were NOT caught by the assistant's own seek tests, so the Kiro draft added real coverage. Meter after the request: Credits (43.75 of 50 covered in plan), 87.5%

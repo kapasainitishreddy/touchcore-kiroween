@@ -26,6 +26,7 @@ These are author-prepared handoff tasks, not a record of Kiro execution.
 - [x] Add versioned replays with legacy import and preview (Dec 2).
   Explicit format/version envelopes, bounded pure 0->1->2 migrations, app-scoped compatibility, isolated preview, atomic apply and no mutation on error for both apps.
 - [ ] Run live-origin cross-browser and real-device acceptance tests.
+  Attempted in the Dec 2 session: Playwright backend could not reach the sandbox server, evaluate/run-code tools returned schema errors, no local browser binary exists and the npm registry is blocked (403). Node-level export execution and reducer/source tests passed; no browser result is claimed.
 - [ ] Collect real user feedback and improve the primary workflow.
 - [ ] Finish independent category demo, source packaging and submission materials.
 
