@@ -4,7 +4,7 @@ import {createTrace, instrument} from './inspector.js';
 import {buildRegressionTest, captureRegressionStep, regressionAppFor} from './regression-export.js';
 import {createReplay, createReplayFromRecord, previewReplay, applyReplay, replayAppFor, replayAppLabel} from './replay-migrations.js';
 import {sameValue} from './state-equality.js';
-import {parseScenarioPack, runScenarioCase, MAX_PACK_BYTES, buildScenarioBlueprint, buildRegressionReport, validateScenarioPack, formatDiffValue} from './scenario-packs.js';
+import {parseScenarioPack, runScenarioCase, MAX_PACK_BYTES, buildScenarioBlueprint, buildRegressionReport, validateScenarioPack, formatDiffValue, firstScalarEditTarget, scalarInputValue, parseScalarInput, runEditedScenario} from './scenario-packs.js';
 import {getMidnightDrillPack, midnightDrillJson, getMidnightDrillSamplePack, SAMPLE_LABEL} from '../midnight-drill-pack.js';
 
 export const trace = createTrace();
@@ -290,7 +290,7 @@ export function whatIfFromSnapshot(engine, trace, index, action) {
 /** Optional DOM adapter. The event runtime itself has no browser dependency. */
 export function attachReplayTools(engine, {key, host, scenario = null, actions = []}) {
   const root=document.createElement('section');root.className='engine-tools';
-  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><button class="btn ghost" data-compare disabled>Compare saved branch</button><label class="btn ghost">Preview replay<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace aria-expanded="false" aria-controls="replay-theater">Inspect replay states</button></div><section class="replay-theater" id="replay-theater" data-theater aria-label="Replay snapshot inspector" hidden><div class="row"><label>Snapshot <select data-theater-source aria-label="Replay snapshot source"><option value="live">Live route</option><option value="branch">Saved branch</option></select></label><button class="btn ghost" data-theater-back type="button">← Step</button><button class="btn ghost" data-theater-forward type="button">Step →</button></div><label class="row theater-scrub"><span>Step</span><input type="range" min="0" max="0" value="0" step="1" data-theater-range aria-label="Replay snapshot step"><output data-theater-position>0 of 0</output></label><p class="muted" data-theater-action role="status"></p><ul class="theater-changes" data-theater-changes></ul><div class="what-if" data-what-if hidden><div class="eyebrow">What if · one alternate action</div><div class="row" role="group" aria-label="Try one alternate action" data-what-if-actions></div><p class="muted" data-what-if-recorded role="status"></p><div data-what-if-result hidden><p class="muted" data-what-if-summary role="status"></p><ul class="theater-changes" data-what-if-changes></ul></div></div><div class="row"><button class="btn ghost" type="button" data-blueprint>Download scenario blueprint</button></div><p class="muted" data-blueprint-note>Daedalus workshop: the useful invention is a blueprint someone else can reproduce. This file includes recorded inputs and state, so share it intentionally.</p><p class="muted" data-blueprint-status role="status"></p><details class="theater-raw" open><summary>Raw snapshot</summary><pre class="trace-preview" data-theater-snapshot></pre></details><p class="muted" data-theater-note></p></section><p class="muted" data-branch-status role="status" aria-live="polite"></p><label class="row scrub"><span>History</span><input type="range" min="0" max="0" value="0" step="1" data-scrub aria-label="Scrub through your action history"><output data-scrub-out>0 of 0</output></label><p data-status class="muted" role="status"></p><section class="branch-compare" data-compare-panel aria-label="Saved branch comparison" tabindex="-1" hidden><div class="between"><h3 class="eyebrow">Saved branch comparison</h3><button class="btn ghost" data-compare-close type="button">Close</button></div><p class="muted" data-compare-summary role="status" aria-live="polite"></p><div class="row branch-compare-actions"><button class="btn ghost" data-compare-jump type="button" disabled>Go to first divergence</button></div><div data-compare-detail hidden><div class="branch-state"><div><h4 class="eyebrow">Saved branch state</h4><pre data-compare-saved-state></pre></div><div><h4 class="eyebrow">Current state</h4><pre data-compare-current-state></pre></div></div></div><div class="comparison" data-compare-table></div></section><details class="regression-tools" data-regression><summary>Export runnable regression</summary><div class="row"><label>Assertion step <input data-regression-step type="number" min="0" step="1" value="0"></label><button class="btn ghost" data-regression-capture type="button">Capture step</button><button class="btn ghost" data-regression-export type="button" disabled>Export Node test</button></div><p class="muted" data-regression-status role="status"></p><pre class="trace-preview" data-regression-preview hidden></pre></details><details class="parity-lab" data-parity><summary>Input parity lab</summary><p class="muted" data-parity-help></p><div class="row"><button class="btn ghost" data-parity-baseline type="button">Use current state as baseline</button><button class="btn ghost" data-parity-clear type="button">Clear recordings</button></div><div class="row" role="group" aria-label="Record equivalent input path"><button class="btn ghost" data-parity-record="keyboard" type="button">Record keyboard</button><button class="btn ghost" data-parity-record="pointer" type="button">Record click/tap</button><button class="btn ghost" data-parity-record="touch-physical" type="button">Record touch (physical)</button><button class="btn ghost" data-parity-record="touch-emulated" type="button">Record touch (emulated)</button><button class="btn ghost" data-parity-stop type="button" disabled>Stop</button></div><p class="muted" data-parity-status role="status"></p><p class="muted">Touch note: browsers cannot prove physical touch. Use the physical label only on real touch hardware; label DevTools, CDP or synthetic touch as emulated.</p><div class="comparison" data-parity-table></div></details><details class="replay-tools" data-replay tabindex="-1"><summary>Versioned replay</summary><div class="row"><button class="btn ghost" data-replay-export type="button">Export versioned replay</button><button class="btn ghost" data-replay-branch-export type="button" disabled>Export saved branch</button><button class="btn ghost" data-replay-apply type="button" disabled>Apply preview</button><button class="btn ghost" data-replay-cancel type="button" disabled>Cancel</button></div><p class="muted" data-replay-status role="status">No replay selected. Choose “Preview replay” to inspect a legacy or versioned replay before applying it.</p><div data-replay-preview hidden><p class="muted" data-replay-summary></p><pre class="trace-preview" data-replay-state></pre></div></details><details class="midnight-drill" data-drill><summary id="midnight-drill" tabindex="-1">Midnight Drill</summary><p class="muted" data-drill-intro>One portable scenario pack, two apps. Run the built-in crypt ward and probe calibration cases, or open the same JSON file in either app. Run failing sample shows a real field-level failure report with no file needed.</p><div class="row"><button class="btn ghost" data-drill-run type="button">Run built-in pack</button><button class="btn ghost" data-drill-download type="button">Download pack</button><button class="btn ghost" data-drill-sample type="button">Run failing sample</button><button class="btn ghost" data-drill-demo type="button">Run deliberate mismatch demo</button><label class="btn ghost">Open scenario pack<input aria-label="Open scenario pack file" data-drill-file type="file" accept=".json,application/json" hidden></label></div><p class="muted" data-drill-status role="status">Built-in pack ready. No setup needed.</p><div data-drill-result hidden><h4 data-drill-title></h4><p class="muted" data-drill-backstory></p><p data-drill-verdict></p><div class="drill-states" data-drill-states hidden><div><h5 class="eyebrow">Expected</h5><pre data-drill-expected></pre></div><div><h5 class="eyebrow">Actual</h5><pre data-drill-actual></pre></div></div><section class="drill-report" data-drill-report aria-labelledby="drill-report-title" hidden><h5 class="eyebrow" id="drill-report-title" tabindex="-1">Regression report</h5><p data-drill-report-summary></p><div class="drill-diff" data-drill-diff role="region" aria-label="Field differences" tabindex="0"><table><caption data-drill-diff-caption></caption><thead><tr><th scope="col">Field</th><th scope="col">Expected</th><th scope="col">Actual</th></tr></thead><tbody data-drill-diff-rows></tbody></table></div><p class="muted" data-drill-report-note></p><div class="row"><button class="btn ghost" data-drill-report-export type="button" disabled>Export failing scenario</button></div><p class="muted" data-drill-report-status role="status"></p></section><p class="muted" data-drill-live></p></div></details>';
+  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><button class="btn ghost" data-compare disabled>Compare saved branch</button><label class="btn ghost">Preview replay<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace aria-expanded="false" aria-controls="replay-theater">Inspect replay states</button></div><section class="replay-theater" id="replay-theater" data-theater aria-label="Replay snapshot inspector" hidden><div class="row"><label>Snapshot <select data-theater-source aria-label="Replay snapshot source"><option value="live">Live route</option><option value="branch">Saved branch</option></select></label><button class="btn ghost" data-theater-back type="button">← Step</button><button class="btn ghost" data-theater-forward type="button">Step →</button></div><label class="row theater-scrub"><span>Step</span><input type="range" min="0" max="0" value="0" step="1" data-theater-range aria-label="Replay snapshot step"><output data-theater-position>0 of 0</output></label><p class="muted" data-theater-action role="status"></p><ul class="theater-changes" data-theater-changes></ul><div class="what-if" data-what-if hidden><div class="eyebrow">What if · one alternate action</div><div class="row" role="group" aria-label="Try one alternate action" data-what-if-actions></div><p class="muted" data-what-if-recorded role="status"></p><div data-what-if-result hidden><p class="muted" data-what-if-summary role="status"></p><ul class="theater-changes" data-what-if-changes></ul></div></div><div class="row"><button class="btn ghost" type="button" data-blueprint>Download scenario blueprint</button></div><p class="muted" data-blueprint-note>Daedalus workshop: the useful invention is a blueprint someone else can reproduce. This file includes recorded inputs and state, so share it intentionally.</p><p class="muted" data-blueprint-status role="status"></p><details class="theater-raw" open><summary>Raw snapshot</summary><pre class="trace-preview" data-theater-snapshot></pre></details><p class="muted" data-theater-note></p></section><p class="muted" data-branch-status role="status" aria-live="polite"></p><label class="row scrub"><span>History</span><input type="range" min="0" max="0" value="0" step="1" data-scrub aria-label="Scrub through your action history"><output data-scrub-out>0 of 0</output></label><p data-status class="muted" role="status"></p><section class="branch-compare" data-compare-panel aria-label="Saved branch comparison" tabindex="-1" hidden><div class="between"><h3 class="eyebrow">Saved branch comparison</h3><button class="btn ghost" data-compare-close type="button">Close</button></div><p class="muted" data-compare-summary role="status" aria-live="polite"></p><div class="row branch-compare-actions"><button class="btn ghost" data-compare-jump type="button" disabled>Go to first divergence</button></div><div data-compare-detail hidden><div class="branch-state"><div><h4 class="eyebrow">Saved branch state</h4><pre data-compare-saved-state></pre></div><div><h4 class="eyebrow">Current state</h4><pre data-compare-current-state></pre></div></div></div><div class="comparison" data-compare-table></div></section><details class="regression-tools" data-regression><summary>Export runnable regression</summary><div class="row"><label>Assertion step <input data-regression-step type="number" min="0" step="1" value="0"></label><button class="btn ghost" data-regression-capture type="button">Capture step</button><button class="btn ghost" data-regression-export type="button" disabled>Export Node test</button></div><p class="muted" data-regression-status role="status"></p><pre class="trace-preview" data-regression-preview hidden></pre></details><details class="parity-lab" data-parity><summary>Input parity lab</summary><p class="muted" data-parity-help></p><div class="row"><button class="btn ghost" data-parity-baseline type="button">Use current state as baseline</button><button class="btn ghost" data-parity-clear type="button">Clear recordings</button></div><div class="row" role="group" aria-label="Record equivalent input path"><button class="btn ghost" data-parity-record="keyboard" type="button">Record keyboard</button><button class="btn ghost" data-parity-record="pointer" type="button">Record click/tap</button><button class="btn ghost" data-parity-record="touch-physical" type="button">Record touch (physical)</button><button class="btn ghost" data-parity-record="touch-emulated" type="button">Record touch (emulated)</button><button class="btn ghost" data-parity-stop type="button" disabled>Stop</button></div><p class="muted" data-parity-status role="status"></p><p class="muted">Touch note: browsers cannot prove physical touch. Use the physical label only on real touch hardware; label DevTools, CDP or synthetic touch as emulated.</p><div class="comparison" data-parity-table></div></details><details class="replay-tools" data-replay tabindex="-1"><summary>Versioned replay</summary><div class="row"><button class="btn ghost" data-replay-export type="button">Export versioned replay</button><button class="btn ghost" data-replay-branch-export type="button" disabled>Export saved branch</button><button class="btn ghost" data-replay-apply type="button" disabled>Apply preview</button><button class="btn ghost" data-replay-cancel type="button" disabled>Cancel</button></div><p class="muted" data-replay-status role="status">No replay selected. Choose “Preview replay” to inspect a legacy or versioned replay before applying it.</p><div data-replay-preview hidden><p class="muted" data-replay-summary></p><pre class="trace-preview" data-replay-state></pre></div></details><details class="midnight-drill" data-drill><summary id="midnight-drill" tabindex="-1">Midnight Drill</summary><p class="muted" data-drill-intro>One portable scenario pack, two apps. Run the built-in crypt ward and probe calibration cases, or open the same JSON file in either app. Run failing sample shows a real field-level failure report with no file needed.</p><div class="row"><button class="btn ghost" data-drill-run type="button">Run built-in pack</button><button class="btn ghost" data-drill-download type="button">Download pack</button><button class="btn ghost" data-drill-sample type="button">Run failing sample</button><button class="btn ghost" data-drill-demo type="button">Run deliberate mismatch demo</button><label class="btn ghost">Open scenario pack<input aria-label="Open scenario pack file" data-drill-file type="file" accept=".json,application/json" hidden></label></div><p class="muted" data-drill-status role="status">Built-in pack ready. No setup needed.</p><div data-drill-result hidden><h4 data-drill-title></h4><p class="muted" data-drill-backstory></p><p data-drill-verdict></p><div class="drill-states" data-drill-states hidden><div><h5 class="eyebrow">Expected</h5><pre data-drill-expected></pre></div><div><h5 class="eyebrow">Actual</h5><pre data-drill-actual></pre></div></div><section class="drill-report" data-drill-report aria-labelledby="drill-report-title" hidden><h5 class="eyebrow" id="drill-report-title" tabindex="-1">Regression report</h5><p data-drill-report-summary></p><div class="drill-diff" data-drill-diff role="region" aria-label="Field differences" tabindex="0"><table><caption data-drill-diff-caption></caption><thead><tr><th scope="col">Field</th><th scope="col">Expected</th><th scope="col">Actual</th></tr></thead><tbody data-drill-diff-rows></tbody></table></div><p class="muted" data-drill-report-note></p><p class="drill-citation">Small reproducible regression, after <a href="https://doi.org/10.1109/32.988498" rel="noopener noreferrer" target="_blank">Zeller–Hildebrandt</a>. This is a one-field expectation edit, not full delta debugging.</p><div class="row"><button class="btn ghost" data-drill-report-export type="button" disabled>Export failing scenario</button><button class="btn ghost" data-drill-edit type="button" hidden>Edit expectation</button></div><p class="muted" data-drill-report-status role="status"></p><section class="drill-edit" data-drill-edit-panel aria-labelledby="drill-edit-title" hidden><h6 class="eyebrow" id="drill-edit-title" tabindex="-1">Edit expectation</h6><p class="muted" id="drill-edit-help">Change the first scalar expectation in an explicit cloned pack. The original pack, its failing prefix, this report and your live game stay unchanged.</p><div class="drill-edit-values"><div><span class="eyebrow">Field</span><code data-drill-edit-field></code></div><div><span class="eyebrow">Original</span><code data-drill-edit-original></code></div><div><span class="eyebrow">Actual</span><code data-drill-edit-actual></code></div></div><label class="drill-edit-label" for="drill-edit-input">Expected value <span data-drill-edit-type></span></label><input class="input" id="drill-edit-input" data-drill-edit-input type="text" autocomplete="off" spellcheck="false" aria-describedby="drill-edit-help drill-edit-feedback"><p class="drill-edit-feedback" data-drill-edit-feedback id="drill-edit-feedback" role="status" aria-live="polite"></p><div class="row drill-edit-actions"><button class="btn ghost" data-drill-use-actual type="button">Use actual</button><button class="btn" data-drill-rerun type="button" disabled>Rerun</button><button class="btn ghost" data-drill-cancel-edit type="button">Cancel</button><button class="btn ghost" data-drill-export-edited type="button" disabled>Export edited pack</button></div><p class="muted" data-drill-edit-status role="status" aria-live="polite"></p></section><p class="muted" data-drill-live></p></div></details>';
   host.append(root);
   instrument(engine, trace, key.includes('hero') ? 'Hero Trials' : key.includes('science') ? 'Science Playground' : 'app');
   const shared=document.createElement('section');shared.className='engine-tools shared-prefs';
@@ -475,9 +475,20 @@ export function attachReplayTools(engine, {key, host, scenario = null, actions =
     drillStatus.textContent=result.status==='success'?'Drill passed: actual states match.':result.status==='mismatch'?'Drill found a mismatch at step '+result.firstMismatch.step+'.':'Drill could not run.';
   };
   const reportBox=root.querySelector('[data-drill-report]'),reportSummary=root.querySelector('[data-drill-report-summary]'),reportCaption=root.querySelector('[data-drill-diff-caption]'),reportRows=root.querySelector('[data-drill-diff-rows]'),reportNote=root.querySelector('[data-drill-report-note]'),reportExport=root.querySelector('[data-drill-report-export]'),reportStatus=root.querySelector('[data-drill-report-status]');
+  const editButton=root.querySelector('[data-drill-edit]'),editPanel=root.querySelector('[data-drill-edit-panel]'),editHeading=root.querySelector('#drill-edit-title'),editField=root.querySelector('[data-drill-edit-field]'),editOriginal=root.querySelector('[data-drill-edit-original]'),editActual=root.querySelector('[data-drill-edit-actual]'),editType=root.querySelector('[data-drill-edit-type]'),editInput=root.querySelector('[data-drill-edit-input]'),editFeedback=root.querySelector('[data-drill-edit-feedback]'),editStatus=root.querySelector('[data-drill-edit-status]'),editUseActual=root.querySelector('[data-drill-use-actual]'),editRerun=root.querySelector('[data-drill-rerun]'),editCancel=root.querySelector('[data-drill-cancel-edit]'),editExport=root.querySelector('[data-drill-export-edited]');
   const diffKindLabel={missing:'missing in actual',unexpected:'not expected',type:'type differs',changed:''};
-  let drillReport=null,drillTicket=0;
-  const clearDrillReport=()=>{drillReport=null;reportBox.hidden=true;reportExport.disabled=true;reportRows.replaceChildren();reportSummary.textContent='';reportCaption.textContent='';reportNote.textContent='';reportStatus.textContent='';};
+  let drillReport=null,drillTicket=0,drillCurrent=null,drillEdit=null;
+  const resetDrillEdit=({focus=false}={})=>{
+    drillEdit=null;editPanel.hidden=true;editButton.hidden=true;editButton.setAttribute('aria-expanded','false');
+    editInput.value='';editInput.removeAttribute('aria-invalid');editInput.removeAttribute('inputmode');
+    editField.textContent='';editOriginal.textContent='';editActual.textContent='';editType.textContent='';
+    editFeedback.textContent='';editFeedback.dataset.invalid='false';editStatus.textContent='';
+    editUseActual.disabled=true;editRerun.disabled=true;editExport.disabled=true;
+  };
+  const clearDrillReport=()=>{
+    drillReport=null;drillCurrent=null;resetDrillEdit();
+    reportBox.hidden=true;reportExport.disabled=true;reportRows.replaceChildren();reportSummary.textContent='';reportCaption.textContent='';reportNote.textContent='';reportStatus.textContent='';
+  };
   const renderDrillReport=(report,error='')=>{
     clearDrillReport();
     if(!report&&!error)return;
@@ -501,6 +512,7 @@ export function attachReplayTools(engine, {key, host, scenario = null, actions =
   };
   const runDrill=(pack,{demo=false,label=''}={})=>{
     drillTicket++;
+    resetDrillEdit();
     const beforeState=engine.getState(),beforeEvents=engine.getEvents();
     const adapter={id:drillAdapter.id,initialState:drillAdapter.initialState,reducer:drillAdapter.reducer,validate:drillAdapter.validate};
     const result=runScenarioCase(pack,adapter,{deliberateMismatch:demo});
@@ -510,9 +522,101 @@ export function attachReplayTools(engine, {key, host, scenario = null, actions =
     result.liveNote=untouched?'Live state and history verified untouched.':'Warning: live state or history changed.';
     result.liveUntouched=untouched;
     showDrillResult(result,label);
-    if(built)renderDrillReport(built.ok?built.report:null,built.ok?'':built.error);else clearDrillReport();
+    if(built){
+      renderDrillReport(built.ok?built.report:null,built.ok?'':built.error);
+      if(built.ok){
+        drillCurrent={pack:structuredClone(pack),result};
+        editButton.hidden=!firstScalarEditTarget(result);
+      }
+    }else clearDrillReport();
     return result;
   };
+  const openEdit=()=>{
+    if(!drillCurrent)return;
+    const target=firstScalarEditTarget(drillCurrent.result);
+    if(!target){editButton.hidden=true;return;}
+    drillEdit={sourcePack:drillCurrent.pack,sourceResult:drillCurrent.result,target,draft:null,rerun:null};
+    editField.textContent=target.path;
+    editOriginal.textContent=formatDiffValue(true,target.expected);
+    editActual.textContent=formatDiffValue(true,target.actual);
+    editType.textContent='('+target.valueType+')';
+    editInput.value=scalarInputValue(target.expected);
+    if(target.valueType==='number')editInput.setAttribute('inputmode','decimal');else editInput.removeAttribute('inputmode');
+    editInput.setAttribute('aria-invalid','false');
+    editFeedback.dataset.invalid='false';
+    editStatus.textContent='Editing an explicit clone. Rerun to test it in the real isolated reducer.';
+    editUseActual.disabled=false;editRerun.disabled=false;editExport.disabled=true;
+    editButton.hidden=true;editButton.setAttribute('aria-expanded','true');editPanel.hidden=false;
+    editPanel.scrollIntoView?.({block:'nearest'});
+    editInput.focus({preventScroll:true});editInput.select();
+    validateEditDraft();
+  };
+  const validateEditDraft=()=>{
+    if(!drillEdit)return false;
+    const parsed=parseScalarInput(editInput.value,drillEdit.target.valueType);
+    let error=parsed.ok?'':parsed.error,built=null;
+    if(parsed.ok){
+      built=buildEditedScenarioPack({pack:drillEdit.sourcePack,result:drillEdit.sourceResult,adapter:drillAdapter,path:drillEdit.target.path,value:parsed.value});
+      if(!built.ok)error=built.error;
+    }
+    drillEdit.draft=built&&built.ok?built:null;
+    drillEdit.rerun=null;editExport.disabled=true;
+    if(error){
+      editInput.setAttribute('aria-invalid','true');editFeedback.dataset.invalid='true';editFeedback.textContent=error;
+      editRerun.disabled=true;editStatus.textContent='Rerun is blocked until the field and type are valid.';
+      return false;
+    }
+    editInput.setAttribute('aria-invalid','false');editFeedback.dataset.invalid='false';
+    editFeedback.textContent='Valid '+drillEdit.target.valueType+'. Rerun to test this expectation in a cloned pack.';
+    editRerun.disabled=false;editStatus.textContent='Draft is valid. The original report and failing prefix are still preserved.';
+    return true;
+  };
+  editButton.addEventListener('click',openEdit);
+  editInput.addEventListener('input',validateEditDraft);
+  editUseActual.addEventListener('click',()=>{
+    if(!drillEdit)return;
+    editInput.value=scalarInputValue(drillEdit.target.actual);
+    editInput.focus();
+    validateEditDraft();
+  });
+  editCancel.addEventListener('click',()=>{
+    const canReopen=Boolean(drillCurrent&&firstScalarEditTarget(drillCurrent.result));
+    resetDrillEdit();
+    editButton.hidden=!canReopen;
+    reportStatus.textContent='Edit cancelled. Original pack, failing prefix and live game are unchanged.';
+    if(canReopen)editButton.focus();
+  });
+  editRerun.addEventListener('click',()=>{
+    if(!drillEdit||!validateEditDraft())return;
+    const adapter={id:drillAdapter.id,initialState:drillAdapter.initialState,reducer:drillAdapter.reducer,validate:drillAdapter.validate};
+    const edited=runEditedScenario({pack:drillEdit.sourcePack,result:drillEdit.sourceResult,adapter,path:drillEdit.target.path,value:drillEdit.draft.value});
+    if(!edited.ok){
+      editFeedback.dataset.invalid='true';editFeedback.textContent=edited.error;editInput.setAttribute('aria-invalid','true');
+      editRerun.disabled=true;editExport.disabled=true;editStatus.textContent='The edited clone was rejected.';
+      return;
+    }
+    drillEdit.rerun=edited;
+    if(edited.result.status==='success'){
+      editStatus.textContent='Edited clone passed: all '+edited.result.steps+' actions matched in the real validator and isolated reducer. Export is ready. The original pack, failing prefix and live game are unchanged.';
+      editExport.disabled=false;
+    }else if(edited.result.status==='mismatch'){
+      editStatus.textContent='Edited clone still mismatches at step '+edited.result.firstMismatch.step+'. Keep editing, or cancel to restore the original draft.';
+      editExport.disabled=true;
+    }else{
+      editStatus.textContent='Edited clone could not run: '+(edited.result.error||edited.result.status)+'.';
+      editExport.disabled=true;
+    }
+  });
+  editExport.addEventListener('click',()=>{
+    if(!drillEdit||!drillEdit.rerun){editStatus.textContent='Rerun a valid edited clone before exporting.';return;}
+    const checked=validateScenarioPack(drillEdit.rerun.pack);
+    if(!checked.ok){editStatus.textContent='Edited export blocked: '+checked.error;return;}
+    try{
+      const filename='touchcore-'+drillAdapter.id+'-edited-expectation.json';
+      download(filename,drillEdit.rerun.json,'application/json');
+      editStatus.textContent='Edited pack exported: '+filename+'. Open it with Open scenario pack to verify the passing re-import.';
+    }catch(error){editStatus.textContent='Edited export failed: '+error.message;}
+  });
   reportExport.addEventListener('click',()=>{
     const report=drillReport;
     if(!report){reportStatus.textContent='No current mismatch to export. Run a pack first.';return;}

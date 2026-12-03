@@ -338,6 +338,179 @@ const REGRESSION_TITLE = /^(?:Regression|Demonstration) · (.+) · step \d+$/;
  * engine; a report that does not reproduce the same step and differences is
  * rejected rather than exported.
  */
+const scalarType = value => value === null ? 'null'
+  : typeof value === 'string' ? 'string'
+    : typeof value === 'boolean' ? 'boolean'
+      : typeof value === 'number' && Number.isFinite(value) ? 'number' : null;
+
+/** Parse the path syntax emitted by diffStates without evaluating it. */
+function parseStatePath(path) {
+  if (typeof path !== 'string' || !path.startsWith('state')) return null;
+  if (path === 'state') return [];
+  const segments = [];
+  let index = 5;
+  while (index < path.length) {
+    if (path[index] === '.') {
+      const match = /^\.([A-Za-z_$][\w$]*)/.exec(path.slice(index));
+      if (!match) return null;
+      segments.push(match[1]);
+      index += match[0].length;
+    } else if (path[index] === '[') {
+      const rest = path.slice(index);
+      const quoted = /^\[("(?:\\.|[^"\\])*")\]/.exec(rest);
+      const indexed = /^\[(0|[1-9]\d*)\]/.exec(rest);
+      if (quoted) {
+        try { segments.push(JSON.parse(quoted[1])); } catch { return null; }
+        index += quoted[0].length;
+      } else if (indexed) {
+        segments.push(Number(indexed[1]));
+        index += indexed[0].length;
+      } else return null;
+    } else return null;
+  }
+  return segments;
+}
+
+/**
+ * Find the first scalar field difference at the first mismatch. Object and
+ * array differences are skipped: the compact editor handles one string,
+ * finite number, boolean or null at a time. The returned segment list is
+ * derived from the diff's own path, so nested fields stay editable without
+ * evaluating a path or mutating the report.
+ */
+export function firstScalarEditTarget(result) {
+  if (!result || result.status !== 'mismatch' || !result.firstMismatch) return null;
+  const {diffs} = diffStates(result.firstMismatch.expected, result.firstMismatch.actual);
+  for (const diff of diffs) {
+    if (!diff.expectedPresent || !diff.actualPresent) continue;
+    const valueType = scalarType(diff.expected);
+    const actualType = scalarType(diff.actual);
+    if (!valueType || !actualType) continue;
+    const segments = parseStatePath(diff.path);
+    if (!segments) continue;
+    return {
+      step: result.firstMismatch.step,
+      path: diff.path,
+      segments,
+      valueType,
+      actualType,
+      expected: structuredClone(diff.expected),
+      actual: structuredClone(diff.actual)
+    };
+  }
+  return null;
+}
+
+/** Native-input text for a scalar. Strings stay unquoted and editable. */
+export function scalarInputValue(value) {
+  const type = scalarType(value);
+  if (!type) return '';
+  return type === 'string' ? value : String(value);
+}
+
+/**
+ * Parse a typed native-input value without changing its expected JSON type.
+ * In particular, malformed and non-finite numbers stay inline errors rather
+ * than being silently coerced to 0, null or a different field type.
+ */
+export function parseScalarInput(text, type) {
+  if (typeof text !== 'string') return fail('Type a value first.');
+  if (type === 'string') return {ok: true, value: text};
+  if (type === 'number') {
+    const source = text.trim();
+    if (!source || !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(source)) {
+      return fail('Enter a valid number, for example 3 or 0.5.');
+    }
+    const value = Number(source);
+    if (!Number.isFinite(value)) return fail('Enter a finite number.');
+    return {ok: true, value};
+  }
+  if (type === 'boolean') {
+    if (text === 'true') return {ok: true, value: true};
+    if (text === 'false') return {ok: true, value: false};
+    return fail('Enter true or false.');
+  }
+  if (type === 'null') {
+    if (text.trim() === 'null') return {ok: true, value: null};
+    return fail('This field expects null.');
+  }
+  return fail('This scalar type cannot be edited inline.');
+}
+
+const valueAtPath = (root, segments) => {
+  let value = root;
+  for (const segment of segments) {
+    if (value === null || typeof value !== 'object' || !hasOwnKey(value, segment)) return {ok: false};
+    value = value[segment];
+  }
+  return {ok: true, value};
+};
+
+/**
+ * Build an edited copy of a validated pack. The caller's pack, the failing
+ * prefix and all non-target expectations are preserved; exactly one scalar
+ * expected value changes in the clone. The clone is validated again before
+ * it can be run or downloaded.
+ */
+export function buildEditedScenarioPack({pack, result, adapter, path, value} = {}) {
+  const checked = validateScenarioPack(pack);
+  if (!checked.ok) return fail('The source pack is invalid: ' + checked.error);
+  if (!result || result.status !== 'mismatch' || !result.firstMismatch) return fail('Only a mismatched run can be edited.');
+  if (!adapter || adapter.id !== result.app) return fail('This edit belongs to a different app.');
+  const target = firstScalarEditTarget(result);
+  if (!target) return fail('The first mismatch has no editable scalar field.');
+  if (path !== undefined && path !== target.path) return fail('This edit is stale: the first scalar mismatch changed. Start a new edit.');
+  if (scalarType(value) !== target.valueType) {
+    return fail('This field expects ' + (target.valueType === 'null' ? 'null' : 'a ' + target.valueType) + '.');
+  }
+  const selected = selectScenarioCase(checked.pack, adapter.id);
+  if (!selected.ok) return fail(selected.error);
+  const scenario = selected.scenario;
+  if (scenario.id !== result.caseId) return fail('This edit is stale: it belongs to a different case.');
+  const step = result.firstMismatch.step;
+  if (!Number.isInteger(step) || step < 0 || step >= scenario.expected.length) return fail('The mismatch step is outside this pack.');
+  if (!sameValue(result.firstMismatch.expected, scenario.expected[step].state)) {
+    return fail('This result is stale: its expectations do not match the source pack.');
+  }
+  const original = valueAtPath(scenario.expected[step].state, target.segments);
+  if (!original.ok || !sameValue(original.value, target.expected)) {
+    return fail('The expected field is no longer available. Start a new edit.');
+  }
+  const edited = structuredClone(checked.pack);
+  const editedScenario = edited.cases.find(candidate => candidate.app === adapter.id && candidate.id === scenario.id);
+  if (target.segments.length === 0) {
+    editedScenario.expected[step].state = structuredClone(value);
+  } else {
+    const parentPath = target.segments.slice(0, -1);
+    const parent = valueAtPath(editedScenario.expected[step].state, parentPath);
+    const key = target.segments.at(-1);
+    if (!parent.ok || parent.value === null || typeof parent.value !== 'object' || !hasOwnKey(parent.value, key)) {
+      return fail('The expected field is no longer available. Start a new edit.');
+    }
+    parent.value[key] = structuredClone(value);
+  }
+  const validated = validateScenarioPack(edited);
+  if (!validated.ok) return fail('The edited pack is invalid: ' + validated.error);
+  return {
+    ok: true,
+    pack: validated.pack,
+    json: JSON.stringify(validated.pack, null, 2),
+    target,
+    value: structuredClone(value)
+  };
+}
+
+/**
+ * Run an explicit edited clone through the real validator and a fresh
+ * isolated app reducer. The source pack and live engine are never passed to
+ * the reducer, so both the original run and live play stay untouched.
+ */
+export function runEditedScenario(options) {
+  const edited = buildEditedScenarioPack(options);
+  if (!edited.ok) return {...edited, status: 'error'};
+  return {...edited, result: runScenarioCase(edited.pack, options.adapter)};
+}
+
 export function buildRegressionReport({pack, result, adapter, demonstration = false} = {}) {
   const checked = validateScenarioPack(pack);
   if (!checked.ok) return fail('Report source pack is invalid: ' + checked.error);

@@ -57,3 +57,20 @@ body{overflow-wrap:anywhere}.btn{min-height:44px}.row,.between{flex-wrap:wrap}bu
 @media(max-width:560px){.midnight-drill .drill-diff thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.midnight-drill .drill-diff tr{display:block;border-top:1px solid #8884;padding:4px 0}.midnight-drill .drill-diff th,.midnight-drill .drill-diff td{display:block;border:0;padding:3px 8px}.midnight-drill .drill-diff td::before{content:attr(data-label) ": ";font-weight:600}}
 .midnight-drill pre{max-height:200px;overflow:auto;white-space:pre-wrap;font-size:11px;padding:8px;border:1px solid #8884}
 @media(max-width:560px){.midnight-drill .drill-states{grid-template-columns:1fr}}
+.midnight-drill .drill-edit{min-width:0;margin:12px 0;padding:12px;border:1px solid #8884;border-radius:12px}
+.midnight-drill .drill-edit h6{margin:0 0 8px}
+.midnight-drill .drill-edit-values{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.midnight-drill .drill-edit-values>div{min-width:0}
+.midnight-drill .drill-edit-values code{display:block;max-height:120px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.midnight-drill .drill-edit-label{display:block;font-size:12px;font-weight:700}
+.midnight-drill .drill-edit-label span{font-weight:400;opacity:.8}
+.midnight-drill .drill-edit .input{width:100%;min-height:44px;margin-top:5px;padding:10px 12px;background:#101721;color:inherit;border:1px solid #ffffff2d;border-radius:11px}
+.midnight-drill .drill-edit .input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.midnight-drill .drill-edit .input[aria-invalid="true"]{border-color:#ffb4a8;box-shadow:0 0 0 2px #ffb4a822}
+.midnight-drill .drill-edit-feedback{min-height:1.4em;margin:6px 0;font-size:12px}
+.midnight-drill .drill-edit-feedback[data-invalid="true"]{color:#ffd2c8;font-weight:700}
+.midnight-drill .drill-edit-actions .btn{min-height:44px}
+.midnight-drill .drill-edit-status{margin:8px 0 0;font-size:12px}
+.midnight-drill .drill-citation{font-size:11px;overflow-wrap:anywhere}
+.midnight-drill .drill-citation a{text-decoration:underline;text-underline-offset:2px}
+@media(max-width:560px){.midnight-drill .drill-edit-values{grid-template-columns:1fr}.midnight-drill .drill-edit-actions{align-items:stretch;flex-direction:column}.midnight-drill .drill-edit-actions .btn{width:100%}}
