@@ -1,5 +1,5 @@
 /* TouchCore: public assets only. Personal documents never enter this cache. */
-const CACHE="touchcore-fa20aa1627b6ff",PREFIX="touchcore-";
+const CACHE="touchcore-bdbe851714e573",PREFIX="touchcore-";
 const FILES=[
   "ATTRIBUTION.md",
   "MEDIA_REVIEW.json",
@@ -59,6 +59,7 @@ const FILES=[
   "touchcore/core/toolbar.js",
   "touchcore/index.html",
   "touchcore/midnight-drill-pack.js",
+  "touchcore/overview-demo.js",
   "touchcore/overview.css",
   "touchcore/polish.css",
   "touchcore/recipes/approval-ledger/app.js",
@@ -105,6 +106,7 @@ self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==new URL(self.registration.scope).origin||url.search)return;
+ url.hash='';
  if(url.pathname.endsWith('/'))url.pathname+='index.html';
  if(!allowed.has(url.href))return;
  event.respondWith((async()=>{

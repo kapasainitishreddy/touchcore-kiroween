@@ -16,6 +16,9 @@ The replay inspector can export the exact displayed prefix (1–25 events) and i
 
 Design inspiration: rr's reproducibility principle — record once, then reproduce the same execution elsewhere — informs the blueprint's record/replay portability. No rr code, assets or dependencies are used.
 
+## Landing-page quickstart
+Category fit: Skeleton Crew asks for one lean skeleton that supports distinct apps. The quickstart shows that with source paths: `core/engine.js` is the shared skeleton, and `apps/hero-trials/game.js` and `apps/science-playground/lab.js` are the only app-specific state rules. Theme: Kiroween, carried by the haunted-crypt puzzle and the midnight lab. Audience: developers building games and teaching apps (see requirements). Each step quotes the message the real reducer produces, and `tests/touchcore-quickstart.test.mjs` recomputes those messages so the copy cannot drift. Results are exact only from a fresh session, because each app restores its last checkpoint; the quickstart says so.
+
 ## User flow
 1. Open without credentials.
 2. Use a sample scenario to exercise the defining capability.

@@ -298,6 +298,20 @@ Exact checks run in this session:
 - `node --check tests/browser/touchcore-daedalus-blueprint.spec.mjs`: syntax only. The Playwright spec drives real native controls in both apps, downloads the blueprint, verifies the JSON, reopens it through Midnight Drill in fresh browser contexts, checks a tampered first mismatch, and asserts both storage slots and visible history are unchanged; it was not executed in this sandbox.
 - Cache token recomputed with the content-hash convention to `touchcore-fa20aa1627b6ff`; the pinned assertion in `tests/touchcore-cache-assets.test.mjs` is updated and reproducibility verified.
 
+### Landing-page quickstart (Dec 3, Kiro Web + Claude Opus 5.5)
+
+Kiro Web session; the session context named Claude Opus 5.5 as the model. The landing page `touchcore/index.html` (the root `index.html` redirects there) gains a compact "First run · two minutes" section under the hero text. It names the shared engine `touchcore/core/engine.js`. For each app it links the app and its reducer source (`apps/hero-trials/game.js`, `apps/science-playground/lab.js`) and gives one first action with the exact expected message: in Hero Trials, Move right then Move up gives "Moon rune recovered. Your mana grows."; in Science Playground, Move farther → then Record measurement gives "Recorded measurement 1: signal 0.25 at source mass 5.0, probe distance 4.5." It also points to the existing Midnight Drill links. Styles live in `touchcore/overview.css` and collapse to one column under 560px.
+
+Why this fits: Skeleton Crew asks for one lean skeleton behind distinct apps, and the quickstart shows the file boundary directly. The Kiroween theme comes from the existing crypt puzzle and midnight lab. The audience is developers building games and teaching apps, as stated in `.kiro/specs/touchcore/requirements.md`. No usage or adoption claims are made.
+
+Writing the browser test exposed two existing offline gaps on this page, and both are fixed. First, `touchcore/overview-demo.js` was not in the service-worker list, so the counter proof failed offline. Second, the worker kept the `#midnight-drill` fragment in its cache key, so the Midnight Drill links failed offline. The cache token is now `touchcore-bdbe851714e573`, computed with the content-hash convention (98 files), and the pinned assertion is updated.
+
+Checks run in this session:
+- `npm test`: 308 tests, 308 pass, 0 fail. New `tests/touchcore-quickstart.test.mjs` (5 tests) checks section structure and placement, that every link is a shipped and cached file, that the quoted messages equal the real reducer output, that the quoted control labels exist, and the narrow-width CSS.
+- Browser: `tests/browser/touchcore-quickstart.spec.mjs` (4 tests) passed in headless Chromium. It covers 390px with no horizontal overflow, keyboard Tab order with visible focus, navigation from the landing page to each app and back, both first actions (Hero by buttons and by arrow keys), undo, checkpoint persistence, and offline reload, links and Midnight Drill. The full `tests/browser` Playwright set then passed 19 of 19, including the Daedalus and What-If specs, which had only been syntax-checked before.
+- How the browser run worked: Playwright 1.62.0-alpha from the globally installed `@playwright/mcp` package, Chromium build 1232 already on disk, a temporary untracked `@playwright/test` shim and config, and `PORT=8123 node tools/serve.mjs`. Nothing was downloaded. Not run: Firefox, WebKit, real devices, a hosted origin, and `tests/browser/touchcore-drill-entry.browser.cjs` (outside the default test match).
+- `npm run build`: "Built TouchCore into public/". `git diff --check`: clean.
+
 ## Models and credits
 Requests used Kiro CLI and Kiro Web. Credits came from the included hackathon bonus pool. No paid plan, top-up or upgrade was used. The account meter lags, so exact spend is not claimed.
 

@@ -347,3 +347,14 @@ h1,h2,.display{font-family:var(--ov-font)!important;letter-spacing:-.045em;font-
     font-size: 20px;
   }
 }
+.quickstart{margin:22px 0 0;padding:18px 0 4px;border-top:1px solid var(--ov-hair);max-width:960px}
+.quickstart h2.eyebrow{font-size:13px;letter-spacing:.12em;margin:0 0 8px;font-weight:700}
+.quickstart p{margin:0 0 12px;line-height:1.6}
+.quickstart-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin:0 0 12px;padding-left:1.3em;line-height:1.6}
+.quickstart-steps li{min-width:0}
+.quickstart a{text-decoration:underline;text-underline-offset:3px;color:var(--ov-teal)}
+.quickstart a:focus-visible{outline:2px solid var(--ov-teal);outline-offset:3px}
+.quickstart code{overflow-wrap:anywhere;font-size:.9em}
+.quickstart kbd{font:inherit;font-weight:700;padding:0 6px;border:1px solid var(--ov-hair);border-radius:4px}
+.quickstart-note{font-size:13px}
+@media(max-width:560px){.quickstart-steps{grid-template-columns:1fr}}
