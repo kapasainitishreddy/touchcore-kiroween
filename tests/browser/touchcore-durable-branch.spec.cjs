@@ -45,7 +45,11 @@ test('Hero branch survives reload, compares, restores, and a failed overwrite ke
   await expect(page.locator('[data-compare-panel]')).toBeVisible();
   await expect(page.locator('[data-compare-summary]')).toContainText('First divergence at step 2');
 
+  const returnDialog = page.waitForEvent('dialog');
   await page.locator('[data-return]').click();
+  const dialog = await returnDialog;
+  expect(dialog.message()).toContain('Export versioned replay');
+  await dialog.accept();
   await expect(page.locator('[data-branch-status]')).toContainText('Returned to saved branch (step 1).');
   await expect(page.locator('#history li')).toHaveCount(1);
 });
@@ -88,4 +92,80 @@ test('a corrupt saved branch leaves live progress untouched', async ({page}) => 
   await expect(page.locator('[data-branch-status]')).toContainText('unchanged');
   expect(await page.evaluate(key => localStorage.getItem(key), heroKey)).toBe(liveCheckpoint);
   await expect(page.locator('#history')).toHaveText(liveHistory);
+});
+test('cancelling Return leaves live state, redo, comparison and both slots unchanged', async ({page}) => {
+  await page.goto(baseURL + '/touchcore/apps/hero-trials/');
+  await page.locator('[data-move="right"]').click();
+  await page.locator('[data-move="up"]').click();
+  await page.locator('[data-fork]').click();
+  const branchRaw = await page.evaluate(key => localStorage.getItem(key + '.branch'), heroKey);
+
+  await page.locator('[data-compare]').click();
+  await page.locator('#undo').click();
+  const liveCheckpoint = await page.evaluate(key => localStorage.getItem(key), heroKey);
+  const liveHistory = await page.locator('#history').textContent();
+  const comparison = await page.locator('[data-compare-summary]').textContent();
+
+  const dialogPromise = page.waitForEvent('dialog');
+  await page.locator('[data-return]').click();
+  const dialog = await dialogPromise;
+  expect(dialog.message()).toContain('Export versioned replay');
+  await dialog.dismiss();
+
+  await expect(page.locator('#history')).toHaveText(liveHistory);
+  await expect(page.locator('[data-compare-summary]')).toHaveText(comparison);
+  expect(await page.evaluate(key => localStorage.getItem(key), heroKey)).toBe(liveCheckpoint);
+  expect(await page.evaluate(key => localStorage.getItem(key + '.branch'), heroKey)).toBe(branchRaw);
+
+  await page.locator('[data-redo]').click();
+  await expect(page.locator('#history li')).toHaveCount(2);
+});
+
+test('Return is a no-op when the saved branch is already the live event list', async ({page}) => {
+  await page.goto(baseURL + '/touchcore/apps/hero-trials/');
+  await page.locator('[data-move="right"]').click();
+  await page.locator('[data-fork]').click();
+  await page.locator('[data-move="up"]').click();
+  await page.locator('#undo').click();
+
+  let dialogShown = false;
+  const onDialog = dialog => { dialogShown = true; dialog.dismiss(); };
+  page.on('dialog', onDialog);
+  await page.locator('[data-return]').click();
+  page.off('dialog', onDialog);
+
+  await expect(page.locator('[data-branch-status]')).toContainText('already matches');
+  expect(dialogShown).toBe(false);
+  await expect(page.locator('#history li')).toHaveCount(1);
+  await page.locator('[data-redo]').click();
+  await expect(page.locator('#history li')).toHaveCount(2);
+});
+
+test('a confirmed Return aborts without touching live state if the current route cannot be saved', async ({page}) => {
+  await page.goto(baseURL + '/touchcore/apps/hero-trials/');
+  await page.locator('[data-move="right"]').click();
+  await page.locator('[data-fork]').click();
+  await page.locator('[data-move="up"]').click();
+  const liveCheckpoint = await page.evaluate(key => localStorage.getItem(key), heroKey);
+  const branchRaw = await page.evaluate(key => localStorage.getItem(key + '.branch'), heroKey);
+  const liveHistory = await page.locator('#history').textContent();
+
+  await page.evaluate(key => {
+    window.__originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(k, value) {
+      if (k === key) throw new Error('QuotaExceededError');
+      return window.__originalSetItem.call(this, k, value);
+    };
+  }, heroKey);
+
+  const dialogPromise = page.waitForEvent('dialog');
+  await page.locator('[data-return]').click();
+  const dialog = await dialogPromise;
+  await dialog.accept();
+
+  await expect(page.locator('[data-branch-status]')).toContainText('Return cancelled; your live session is unchanged.');
+  await expect(page.locator('#history')).toHaveText(liveHistory);
+  expect(await page.evaluate(key => localStorage.getItem(key), heroKey)).toBe(liveCheckpoint);
+  expect(await page.evaluate(key => localStorage.getItem(key + '.branch'), heroKey)).toBe(branchRaw);
+  await page.evaluate(() => { Storage.prototype.setItem = window.__originalSetItem; });
 });

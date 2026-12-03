@@ -134,9 +134,9 @@ Primary sources and concrete decisions:
 Exact checks run for this feature:
 - `node --test tests/touchcore-scenario-packs.test.mjs`: 14 tests, 14 pass, 0 fail.
 - `node --test tests/touchcore-drill-entry.test.mjs`: 3 tests, 3 pass, 0 fail.
-- `node --test tests/touchcore-durable-branch.test.mjs`: 9 tests, 9 pass, 0 fail.
+- `node --test tests/touchcore-durable-branch.test.mjs`: 11 tests, 11 pass, 0 fail.
 - `node --test tests/touchcore-cache-assets.test.mjs`: 1 test, 1 pass, 0 fail.
-- `npm test`: 275 tests, 275 pass, 0 fail.
+- `npm test`: 276 tests, 276 pass, 0 fail.
 - `npm run build`: "Built TouchCore into public/".
 - `git diff --check`: clean.
 - Coverage: built-in validation and download parity, both real reducers, per-app case selection, deliberate mismatch with unchanged actions, live state/history isolation, malformed/oversized/missing/wrong-app rejection, action/case bounds, safe keys, no dynamic execution, offline cache entries and shared app adapters.
@@ -145,12 +145,27 @@ Exact checks run for this feature:
 
 Credit: Kiro Web with Amazon Ergo only. Web search/fetch was used for the primary-source checks above; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
 
+### Beta Return guard (Dec 2, Kiro Web + Amazon Ergo)
+`Return to branch` no longer replaces live history on a single unguarded click. If the saved branch is exactly the live committed event list, Return is a no-op and redo is preserved. If it is a real replacement and the timeline has live history, the toolbar explains that the current route will be replaced and redo cleared, points to the existing `Versioned replay` → `Export versioned replay` path for keeping the route, and asks for explicit confirmation. Cancel does nothing: live state, redo, comparisons and both storage slots are untouched.
+
+After confirmation, the toolbar validates the branch in an isolated fork, saves the current live route through the existing `save(key, engine.export())` autosave path, and aborts with a truthful status if that write fails. Only then does it call the atomic `engine.import`. A post-return save failure is also reported truthfully, with the previous route still durable on the device. No new storage format, backend or dependency was added. Cache token moved to `touchcore-04e5793dd73c49`.
+
+Exact checks run for this feature:
+- `node --test tests/touchcore-durable-branch.test.mjs tests/touchcore-cache-assets.test.mjs`: 11 tests, 11 pass, 0 fail.
+- `npm test`: 276 tests, 276 pass, 0 fail.
+- `npm run build`: "Built TouchCore into public/".
+- `git diff --check`: clean.
+- `tests/browser/touchcore-durable-branch.spec.cjs` now covers confirm/accept, cancel with redo and comparison/storage unchanged, the no-op case, and a simulated pre-save failure that keeps the live route. It requires Playwright and `npm start`; it was not executed in this sandbox because no browser or Playwright runtime is available.
+- Commit: see the beta-completion commit on `feat/midnight-drill` (exact hash in the session report).
+
+Credit: Kiro Web with Amazon Ergo only; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed; no new numeric spend is claimed.
+
 ### Offline cache activation fix (Dec 2, Kiro Web + Amazon Ergo)
-Chromium exposed that the service worker never activated because `FILES` still listed the removed `touchcore/core/midnight-drill-pack.js`; its 404 failed `cache.addAll`. The stale entry is removed (the real `touchcore/midnight-drill-pack.js` remains listed), the cache token is `touchcore-04e5793dd73c48`, and `tests/touchcore-cache-assets.test.mjs` now fails if any listed asset is missing or duplicated. No fetch behavior, branch logic or other runtime behavior changed.
+Chromium exposed that the service worker never activated because `FILES` still listed the removed `touchcore/core/midnight-drill-pack.js`; its 404 failed `cache.addAll`. The stale entry is removed (the real `touchcore/midnight-drill-pack.js` remains listed), the cache token is `touchcore-04e5793dd73c49`, and `tests/touchcore-cache-assets.test.mjs` now fails if any listed asset is missing or duplicated. No fetch behavior, branch logic or other runtime behavior changed.
 
 Exact checks run for this fix:
 - `node --test tests/touchcore-cache-assets.test.mjs`: 1 test, 1 pass, 0 fail.
-- `npm test`: 275 tests, 275 pass, 0 fail.
+- `npm test`: 276 tests, 276 pass, 0 fail.
 - `npm run build`: "Built TouchCore into public/".
 - Post-build check: all 97 `public/` cache entries exist and the stale path is absent.
 - `git diff --check`: clean.
@@ -161,12 +176,12 @@ Credit: Kiro Web with Amazon Ergo only; no external model, subagent, CLI or IDE 
 ### Durable saved branches (Dec 2, Kiro Web + Amazon Ergo)
 The shared toolbar now persists one validated branch per existing app checkpoint key: `touchcore.hero-trials.events.v2.branch` and `touchcore.science-playground.events.v3.branch`. The stored value is `{version: 1, step, record}`. On load, the toolbar validates it in an isolated fork with event-count/step consistency checks; it never imports the saved branch into the live engine just to inspect it. Valid branches re-enable Return and Compare after reload with the saved step, while corrupt, wrong-version, wrong-baseline or step-mismatched branches are ignored with an explicit status and the live session is untouched. Hero and Science slots are separate.
 
-Saving writes only after validation and uses the storage write result: a failed write leaves the prior durable branch intact and reports "Previous saved branch is unchanged" instead of a success toast. The existing autosave and replay paths are unchanged. Return uses the engine's atomic import; a failed restore leaves live state and the saved branch intact. Cache token moved to `touchcore-04e5793dd73c47`.
+Saving writes only after validation and uses the storage write result: a failed write leaves the prior durable branch intact and reports "Previous saved branch is unchanged" instead of a success toast. The existing autosave and replay paths are unchanged. Return uses the engine's atomic import; a failed restore leaves live state and the saved branch intact. Cache token moved to `touchcore-04e5793dd73c49`.
 
 Exact checks run for this feature:
-- `node --test tests/touchcore-durable-branch.test.mjs`: 9 tests, 9 pass, 0 fail.
+- `node --test tests/touchcore-durable-branch.test.mjs`: 11 tests, 11 pass, 0 fail.
 - `node --test tests/touchcore-cache-assets.test.mjs`: 1 test, 1 pass, 0 fail.
-- `npm test`: 275 tests, 275 pass, 0 fail.
+- `npm test`: 276 tests, 276 pass, 0 fail.
 - `npm run build`: "Built TouchCore into public/".
 - `git diff --check`: clean.
 - Coverage: round-trip restore without live mutation, corrupt JSON/wrong version/step mismatch/wrong baseline rejection, failed-write atomicity, circular serialization failure, Hero/Science slot isolation, toolbar status wiring and cache refresh.
@@ -178,11 +193,11 @@ Credit: Kiro Web with Amazon Ergo only; no external model, subagent, CLI or IDE 
 ### Midnight Drill entry links (Dec 2, Kiro Web + Amazon Ergo)
 The overview now has a compact first-screen "Midnight Drill" entry with two meaningful links: `apps/hero-trials/#midnight-drill` (crypt ward) and `apps/science-playground/#midnight-drill` (overnight calibration). The links reuse the existing `.row`, `.btn` and `.eyebrow` styles plus a small responsive rule in `touchcore/polish.css`; at 390px the entry stacks vertically. No app URLs changed and the gameplay/demo is untouched.
 
-The shared toolbar now acts only when the URL fragment is exactly `#midnight-drill`: it opens the existing Midnight Drill disclosure, scrolls it into view, and focuses its summary. The focusable summary itself carries `id="midnight-drill"`, so native fragment processing and the toolbar target the same element; focus is applied in a load-aware animation frame after browser fragment handling. It handles both initial navigation and later `hashchange` navigation, and its teardown removes the listener. Ordinary loads and other fragments do nothing: no auto-run, no engine dispatch, no seek, and no state/history changes. The summary has `tabindex="-1"` for focus. Cache token moved to `touchcore-04e5793dd73c47`.
+The shared toolbar now acts only when the URL fragment is exactly `#midnight-drill`: it opens the existing Midnight Drill disclosure, scrolls it into view, and focuses its summary. The focusable summary itself carries `id="midnight-drill"`, so native fragment processing and the toolbar target the same element; focus is applied in a load-aware animation frame after browser fragment handling. It handles both initial navigation and later `hashchange` navigation, and its teardown removes the listener. Ordinary loads and other fragments do nothing: no auto-run, no engine dispatch, no seek, and no state/history changes. The summary has `tabindex="-1"` for focus. Cache token moved to `touchcore-04e5793dd73c49`.
 
 Exact checks run for this feature:
 - `node --test tests/touchcore-drill-entry.test.mjs`: 3 tests, 3 pass, 0 fail.
-- `npm test`: 275 tests, 275 pass, 0 fail.
+- `npm test`: 276 tests, 276 pass, 0 fail.
 - `npm run build`: "Built TouchCore into public/".
 - `git diff --check`: clean.
 - Added `tests/touchcore-drill-entry.browser.cjs`: real overview-to-app navigation for both apps at 390px, accessible focus, intact saved state/history, explicit drill run, and equivalent hash navigation. It requires Playwright and `npm start`; it was not executed in this sandbox because no browser or Playwright runtime is available.
@@ -217,9 +232,9 @@ Final checks on `feat/compare-saved-branch`:
 - `node --test tests/touchcore-replay-migrations.test.mjs`: 11 tests, 11 pass, 0 fail.
 - `node --test tests/touchcore-scenario-packs.test.mjs`: 14 tests, 14 pass, 0 fail.
 - `node --test tests/touchcore-drill-entry.test.mjs`: 3 tests, 3 pass, 0 fail.
-- `node --test tests/touchcore-durable-branch.test.mjs`: 9 tests, 9 pass, 0 fail.
+- `node --test tests/touchcore-durable-branch.test.mjs`: 11 tests, 11 pass, 0 fail.
 - `node --test tests/touchcore-cache-assets.test.mjs`: 1 test, 1 pass, 0 fail.
-- `npm test`: 275 tests, 275 pass, 0 fail.
+- `npm test`: 276 tests, 276 pass, 0 fail.
 - `npm run build`: "Built TouchCore into public/".
 - `git diff --check`: clean.
 - Commits in order: `91ab45e` (replay to runnable regression), `4b487fc` (input parity lab), `68cfec2` (versioned replays).

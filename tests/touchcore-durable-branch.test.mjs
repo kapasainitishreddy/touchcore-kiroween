@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {dirname, join} from 'node:path';
 import {createEngine} from '../touchcore/core/engine.js';
-import {branchStorageKey, validateSavedBranch, readSavedBranch, writeSavedBranch} from '../touchcore/core/toolbar.js';
+import {branchStorageKey, validateSavedBranch, readSavedBranch, writeSavedBranch, savedBranchMatchesLive} from '../touchcore/core/toolbar.js';
 
 const initial = {count: 0};
 function reducer(state, event) {
@@ -121,6 +121,24 @@ test('an unserializable branch is not written and prior storage survives', () =>
   assert.equal(storage.getItem('app.branch'), '{"version":1}');
 });
 
+test('a saved branch is a no-op only when it matches the live committed events', () => {
+  const engine = make();
+  engine.dispatch('INC', {by: 1});
+  const branch = engine.fork().export();
+  engine.dispatch('INC', {by: 2});
+  assert.equal(savedBranchMatchesLive(engine, branch), false, 'a later live action is a real replacement');
+  engine.undo();
+  const afterUndoState = engine.getState();
+  const afterUndoEvents = engine.getEvents();
+  const afterUndoPosition = engine.position();
+  assert.equal(savedBranchMatchesLive(engine, branch), true, 'the branch is the live event list again');
+  assert.deepEqual(engine.getState(), afterUndoState);
+  assert.deepEqual(engine.getEvents(), afterUndoEvents);
+  assert.deepEqual(engine.position(), afterUndoPosition, 'the check must not consume redo');
+  engine.redo();
+  assert.equal(engine.getState().count, 3, 'redo survives the no-op check');
+});
+
 test('hero and science branches coexist in separate slots', () => {
   const storage = makeStorage();
   const hero = make();
@@ -145,6 +163,9 @@ test('toolbar persists one branch per app key and surfaces status', () => {
   assert.match(js, /data-branch-status role="status"/);
   assert.match(js, /readSavedBranch\(engine,branchStorage,key\)/);
   assert.match(js, /writeSavedBranch\(branchStorage,key,saved\)/);
+  assert.match(js, /savedBranchMatchesLive\(engine,branch\)/);
+  assert.match(js, /Export versioned replay/);
+  assert.match(js, /save\(key,engine\.export\(\)\)/);
   assert.match(js, /Branch point saved on this device/);
   assert.match(js, /Previous saved branch is unchanged/);
   assert.match(js, /Your live session is unchanged/);
@@ -153,4 +174,5 @@ test('toolbar persists one branch per app key and surfaces status', () => {
 test('durable branch code is in the refreshed offline cache', () => {
   const sw = read('service-worker.js');
   assert.doesNotMatch(sw, /touchcore-04e5793dd73c46/);
+  assert.doesNotMatch(sw, /touchcore-04e5793dd73c48/);
 });
