@@ -78,7 +78,7 @@ test('Science Playground: NUDGE what-ifs use the captured replay and leave stora
   await page.locator('[data-theater-forward]').click();
   await expect(page.locator('[data-what-if-recorded]')).toContainText('Recorded next action: Nudge nearer');
   await page.locator('[data-what-if-action="0"]').click();
-  await expect(page.locator('[data-what-if-summary]')).toContainText('What if · Nudge nearer');
+  await expect(page.locator('[data-what-if-summary]')).toContainText('What if · Nearer');
   await expect(page.locator('[data-what-if-summary]')).toContainText('isolated fork');
   await expect(page.locator('[data-what-if-changes]')).toContainText('distance:');
   expect(await page.evaluate(key => localStorage.getItem(key), 'touchcore.science-playground.events.v3')).toBe(liveBefore);
@@ -87,7 +87,7 @@ test('Science Playground: NUDGE what-ifs use the captured replay and leave stora
   await page.locator('[data-theater-source]').selectOption('branch');
   await page.locator('[data-theater-forward]').click();
   await page.locator('[data-what-if-action="1"]').click();
-  await expect(page.locator('[data-what-if-summary]')).toContainText('What if · Nudge farther');
+  await expect(page.locator('[data-what-if-summary]')).toContainText('What if · Farther');
   await expect(page.locator('[data-what-if-changes]')).toContainText('distance:');
   expect(await page.evaluate(key => localStorage.getItem(key), 'touchcore.science-playground.events.v3')).toBe(liveBefore);
 });
