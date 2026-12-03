@@ -45,6 +45,8 @@ These are author-prepared handoff tasks, not a record of Kiro execution.
   One shared-engine sentence, one exact first action and expected message per app, links to both apps and their reducer files, and a pointer to Midnight Drill. Also fixed two offline gaps on that page: `touchcore/overview-demo.js` was missing from the cache list, and `#midnight-drill` links missed the cache. Covered by Node tests and a 4-test Playwright spec run locally in Chromium.
 - [x] Add the Midnight Drill regression report (Dec 3, R9).
   First divergent action, bounded stable field diffs, and a smallest-failing-scenario export with unchanged expectations, verified to reproduce on re-import. Covered by 12 Node tests and a 4-test Playwright spec (both apps: success then mismatched import, keyboard export, fresh-context reproduction, step 0, labelled demo, invalid import), run locally in Chromium.
+- [x] Add the built-in failing sample to Midnight Drill (Dec 3, R10).
+  One changed fixture expectation per app, normal matcher, focused report, identical shortened re-import. 5 Node tests and a 2-test Playwright spec at 390px, run locally in Chromium.
 - [ ] Run live-origin cross-browser and real-device acceptance tests.
   Dec 3: all 19 `tests/browser` Playwright tests passed against a local server in headless Chromium 1232 only. No Firefox, WebKit, real device or hosted-origin run.
   Attempted in the Dec 2 session: Playwright backend could not reach the sandbox server, evaluate/run-code tools returned schema errors, no local browser binary exists and the npm registry is blocked (403). Node-level export execution and reducer/source tests passed; no browser result is claimed.

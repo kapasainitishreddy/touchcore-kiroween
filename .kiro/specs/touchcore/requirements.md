@@ -20,5 +20,6 @@ Goal: Provide one tiny input/state runtime driving two genuinely distinct applic
   - A deliberate-mismatch demo exports as a labelled demonstration file with a different name and id, and stays labelled when reopened.
   - Success, rejected files, built-in errors and superseded file reads clear any earlier report; stale results are refused.
   - Live gameplay, history, redo and storage are never changed. Rows are keyboard-reachable and readable at 390px.
+- **R10.** A visitor can see a real field-level failure without a file. Midnight Drill in each app has **Run failing sample**: the built-in pack with one expectation changed per app (Hero Trials energy after the rune pickup at action 2; Science Playground signal message after the mass change at action 3), labelled "Sample assertion (intentionally fails)". It runs through the normal matcher (not the deliberate-mismatch demo), focuses the report heading, and its shortened export re-imports identically. The built-in passing pack, user files and live state are unchanged. The landing quickstart names the button.
 
 Original work only. Public-source research must be attributed. Documentation should distinguish shipped implementation from planned Kiro work.

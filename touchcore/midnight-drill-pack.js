@@ -52,6 +52,42 @@ export const MIDNIGHT_DRILL_PACK = {
   ]
 };
 
+/**
+ * Built-in failing sample. It is the real pack above with exactly one
+ * expectation per app changed to a plausible wrong belief, so the normal
+ * matcher produces a genuine field-level failure without any file.
+ */
+export const SAMPLE_LABEL = 'Sample assertion (intentionally fails)';
+export const SAMPLE_FAILURES = Object.freeze({
+  'hero-trials': Object.freeze({step: 2, field: 'energy', expected: 2}),
+  'science-playground': Object.freeze({step: 3, field: 'message', expected: 'At source mass 6.0 and probe distance 5.0, relative signal = 0.20.'})
+});
+const SAMPLE_STORIES = {
+  'hero-trials': 'It claims that picking up the moon rune on action 2 (Move up) leaves soul energy at 2. The real reducer grants one energy per rune, so it reads 3.',
+  'science-playground': 'It claims that raising the source mass to 6 on action 3 leaves the signal at 0.20. In this model signal scales with mass, so the real reducer reads 0.24.'
+};
+export const MIDNIGHT_DRILL_SAMPLE_PACK = (() => {
+  const pack = structuredClone(MIDNIGHT_DRILL_PACK);
+  pack.id = 'midnight-drill-sample';
+  pack.title = 'Midnight Drill · failing sample';
+  pack.description = SAMPLE_LABEL + ': one changed expectation per app, so the drill shows a real field-level failure report.';
+  for (const scenario of pack.cases) {
+    const failure = SAMPLE_FAILURES[scenario.app];
+    scenario.id += '-sample';
+    scenario.title = SAMPLE_LABEL + ' · ' + scenario.title;
+    scenario.backstory = SAMPLE_LABEL + '. ' + SAMPLE_STORIES[scenario.app];
+    scenario.expected[failure.step].state[failure.field] = failure.expected;
+  }
+  return pack;
+})();
+
+/** Validated failing sample for the drill's "Run failing sample" button. */
+export function getMidnightDrillSamplePack() {
+  const result = validateScenarioPack(MIDNIGHT_DRILL_SAMPLE_PACK);
+  if (!result.ok) throw new Error('Built-in failing sample is invalid: ' + result.error);
+  return result.pack;
+}
+
 /** Validated built-in pack, ready for the runner or download. */
 export function getMidnightDrillPack() {
   const result = validateScenarioPack(MIDNIGHT_DRILL_PACK);
