@@ -56,8 +56,19 @@ async function diffRows(page) {
   return page.locator('[data-drill-diff-rows] tr').evaluateAll(rows => rows.map(row => [...row.children].map(cell => (cell.querySelector('code') || cell).textContent.trim())));
 }
 
+function trackPageErrors(page) {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error));
+  return errors;
+}
+
+function expectNoPageErrors(errors, when) {
+  expect(errors, `uncaught page errors ${when}`).toEqual([]);
+}
+
 for (const app of apps) {
   test(`${app.id}: keyboard-safe scalar edit, isolated rerun, export and fresh re-import at 390px`, async ({page, browser}) => {
+    const pageErrors = trackPageErrors(page);
     await page.setViewportSize(mobile);
     await page.goto(baseURL + app.path);
     await page.locator(app.play).click();
@@ -78,6 +89,7 @@ for (const app of apps) {
     await expect(page.locator('[data-drill-edit-field]')).toHaveText(`state.${app.field}`);
     await expect(page.locator('[data-drill-edit-original]')).toContainText(app.original);
     await expect(page.locator('[data-drill-edit-actual]')).toContainText(app.actual);
+    expectNoPageErrors(pageErrors, `while opening Edit expectation in ${app.id}`);
 
     if (app.id === 'hero-trials') {
       await page.locator('[data-drill-edit-input]').fill('1.2.3');
@@ -91,11 +103,13 @@ for (const app of apps) {
     await page.keyboard.press('Enter');
     await expect(page.locator('[data-drill-edit-input]')).toHaveAttribute('aria-invalid', 'false');
     await expect(page.locator('[data-drill-edit-input]')).toHaveValue(app.message || app.actual);
+    expectNoPageErrors(pageErrors, `after Use actual in ${app.id}`);
     await page.locator('[data-drill-rerun]').focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('[data-drill-edit-status]')).toContainText('Edited clone passed');
     await expect(page.locator('[data-drill-edit-status]')).toContainText('isolated reducer');
     await expect(page.locator('[data-drill-export-edited]')).toBeEnabled();
+    expectNoPageErrors(pageErrors, `after isolated Rerun in ${app.id}`);
 
     // The original mismatch, its failing-prefix export and the live game stay put.
     await expect(page.locator('[data-drill-report]')).toBeVisible();

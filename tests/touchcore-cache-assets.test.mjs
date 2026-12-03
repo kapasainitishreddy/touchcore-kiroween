@@ -15,5 +15,5 @@ test('service worker FILES entries all exist so cache.addAll can activate', () =
   const missing = files.filter(file => !existsSync(join(root, file)));
   assert.deepEqual(missing, [], 'missing cache assets: ' + missing.join(', '));
   assert.equal(new Set(files).size, files.length, 'cache list must not contain duplicates');
-  assert.match(source, /touchcore-7a3f9c2e1b6d48/);
+  assert.match(source, /touchcore-2b8e4f1a9c6d35/);
 });

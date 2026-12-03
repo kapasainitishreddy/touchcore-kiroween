@@ -150,6 +150,7 @@ test('the editor is native, inline-validated, keyboard-operable and explicit abo
   assert.match(js, /firstScalarEditTarget\(result\)/);
   assert.match(js, /runEditedScenario\(/);
   assert.match(js, /buildEditedScenarioPack\(/);
+  assert.match(js, /import \{[^}]*\bbuildEditedScenarioPack\b[^}]*\} from '\.\/scenario-packs\.js';/);
   assert.match(js, /resetDrillEdit\(\);/);
   assert.match(js, /Edit cancelled\. Original pack, failing prefix and live game are unchanged\./);
   assert.match(js, /Zeller–Hildebrandt/);

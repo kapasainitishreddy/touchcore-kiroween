@@ -4,7 +4,7 @@ import {createTrace, instrument} from './inspector.js';
 import {buildRegressionTest, captureRegressionStep, regressionAppFor} from './regression-export.js';
 import {createReplay, createReplayFromRecord, previewReplay, applyReplay, replayAppFor, replayAppLabel} from './replay-migrations.js';
 import {sameValue} from './state-equality.js';
-import {parseScenarioPack, runScenarioCase, MAX_PACK_BYTES, buildScenarioBlueprint, buildRegressionReport, validateScenarioPack, formatDiffValue, firstScalarEditTarget, scalarInputValue, parseScalarInput, runEditedScenario} from './scenario-packs.js';
+import {parseScenarioPack, runScenarioCase, MAX_PACK_BYTES, buildScenarioBlueprint, buildRegressionReport, validateScenarioPack, formatDiffValue, firstScalarEditTarget, scalarInputValue, parseScalarInput, buildEditedScenarioPack, runEditedScenario} from './scenario-packs.js';
 import {getMidnightDrillPack, midnightDrillJson, getMidnightDrillSamplePack, SAMPLE_LABEL} from '../midnight-drill-pack.js';
 
 export const trace = createTrace();
