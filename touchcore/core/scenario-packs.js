@@ -7,6 +7,11 @@ export const SCENARIO_PACK_VERSION = 1;
 export const MAX_PACK_BYTES = 65536;
 export const MAX_PACK_CASES = 8;
 export const MAX_CASE_ACTIONS = 25;
+/** Expectation the deliberate-mismatch demo substitutes; exported demo files keep it. */
+export const DELIBERATE_MISMATCH_STATE = Object.freeze({__midnightDrill: 'deliberate expectation mismatch'});
+export const MAX_DIFF_ENTRIES = 40;
+export const MAX_DIFF_DEPTH = 12;
+export const MAX_DIFF_NODES = 4000;
 const MAX_JSON_DEPTH = 24;
 const MAX_JSON_NODES = 20000;
 const FORBIDDEN_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
@@ -223,7 +228,7 @@ export function runScenarioCase(pack, adapter, {deliberateMismatch = false} = {}
   if (deliberateMismatch) {
     const target = Math.min(1, expected.length - 1);
     demonstration = {step: target, original: structuredClone(expected[target].state)};
-    expected[target] = {step: target, state: {__midnightDrill: 'deliberate expectation mismatch'}};
+    expected[target] = {step: target, state: structuredClone(DELIBERATE_MISMATCH_STATE)};
   }
   const mismatch = firstStateMismatch(trace, expected);
   const base = {
@@ -249,5 +254,154 @@ export function runScenarioCase(pack, adapter, {deliberateMismatch = false} = {}
     status: 'success',
     firstMismatch: null,
     message: 'All ' + scenario.actions.length + ' actions matched the expected states.'
+  };
+}
+
+const hasOwnKey = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const isPlainContainer = value => {
+  if (value === null || typeof value !== 'object') return false;
+  if (Array.isArray(value)) return true;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+};
+const kindOfValue = value => (value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value);
+const childPath = (path, key) => (/^[A-Za-z_$][\w$]*$/.test(key) ? path + '.' + key : path + '[' + JSON.stringify(key) + ']');
+
+/**
+ * Stable, bounded field-level differences between an expected and an actual
+ * state. Object keys are visited in sorted order and arrays by index, so the
+ * same inputs always give the same list. Missing fields are reported with
+ * `expectedPresent`/`actualPresent` rather than as undefined values. Inputs
+ * are never mutated; leaves are compared with the shared `sameValue`.
+ */
+export function diffStates(expected, actual, {maxEntries = MAX_DIFF_ENTRIES, maxDepth = MAX_DIFF_DEPTH, maxNodes = MAX_DIFF_NODES} = {}) {
+  const diffs = [];
+  let truncated = false;
+  let nodes = 0;
+  const record = (path, kind, expectedPresent, expectedValue, actualPresent, actualValue, extra = {}) => {
+    if (diffs.length >= maxEntries) { truncated = true; return; }
+    const entry = {path, kind, expectedPresent, actualPresent, ...extra};
+    if (expectedPresent) entry.expected = structuredClone(expectedValue);
+    if (actualPresent) entry.actual = structuredClone(actualValue);
+    diffs.push(entry);
+  };
+  const walk = (path, e, a, ePresent, aPresent, depth) => {
+    if (truncated) return;
+    if (++nodes > maxNodes) { truncated = true; return; }
+    if (!ePresent || !aPresent) {
+      record(path, ePresent ? 'missing' : 'unexpected', ePresent, e, aPresent, a);
+      return;
+    }
+    if (sameValue(e, a)) return;
+    if (isPlainContainer(e) && isPlainContainer(a) && Array.isArray(e) === Array.isArray(a)) {
+      if (depth >= maxDepth) { record(path, 'changed', true, e, true, a, {depthLimited: true}); return; }
+      if (Array.isArray(e)) {
+        const length = Math.max(e.length, a.length);
+        for (let index = 0; index < length && !truncated; index++) {
+          walk(path + '[' + index + ']', e[index], a[index], index < e.length, index < a.length, depth + 1);
+        }
+      } else {
+        const keys = [...new Set([...Object.keys(e), ...Object.keys(a)])].sort();
+        for (const key of keys) {
+          if (truncated) break;
+          walk(childPath(path, key), e[key], a[key], hasOwnKey(e, key), hasOwnKey(a, key), depth + 1);
+        }
+      }
+      return;
+    }
+    record(path, kindOfValue(e) === kindOfValue(a) ? 'changed' : 'type', true, e, true, a);
+  };
+  walk('state', expected, actual, expected !== undefined, actual !== undefined, 0);
+  return {diffs, truncated};
+}
+
+/** Readable one-cell rendering that keeps missing, empty and null distinct. */
+export function formatDiffValue(present, value, maxLength = 120) {
+  if (!present) return '(missing)';
+  if (value === '') return '"" (empty string)';
+  if (Array.isArray(value) && value.length === 0) return '[] (empty list)';
+  if (isPlainContainer(value) && !Array.isArray(value) && Object.keys(value).length === 0) return '{} (empty object)';
+  let text;
+  try { text = JSON.stringify(value); } catch { text = String(value); }
+  if (text === undefined) text = String(value);
+  return text.length > maxLength ? text.slice(0, maxLength - 1) + '…' : text;
+}
+
+const REGRESSION_SUFFIX = /(?:-demo)?-regression-step-\d+$/;
+const REGRESSION_TITLE = /^(?:Regression|Demonstration) · (.+) · step \d+$/;
+
+/**
+ * Turn a mismatch into an actionable regression report: the first divergent
+ * action, stable field differences, and the smallest runnable failing pack
+ * (the original prefix through the mismatch step, with every expectation copied
+ * unchanged). The minimal pack is validated and re-run in a fresh isolated
+ * engine; a report that does not reproduce the same step and differences is
+ * rejected rather than exported.
+ */
+export function buildRegressionReport({pack, result, adapter, demonstration = false} = {}) {
+  const checked = validateScenarioPack(pack);
+  if (!checked.ok) return fail('Report source pack is invalid: ' + checked.error);
+  if (!result || result.status !== 'mismatch' || !result.firstMismatch) return fail('Only a mismatched run has a regression report.');
+  if (!adapter || adapter.id !== result.app) return fail('This report belongs to a different app.');
+  const selected = selectScenarioCase(checked.pack, result.app);
+  if (!selected.ok) return fail(selected.error);
+  const scenario = selected.scenario;
+  const step = result.firstMismatch.step;
+  if (scenario.id !== result.caseId || !Number.isInteger(step) || step < 0 || step > scenario.actions.length) {
+    return fail('This result is stale: it does not belong to the current pack.');
+  }
+  if (!Array.isArray(result.expected) || result.expected.length !== scenario.expected.length || !sameValue(result.expected[step].state, result.firstMismatch.expected)) {
+    return fail('This result is stale: its expectations do not match the current pack.');
+  }
+  const failingExpectation = result.expected[step].state;
+  const isDemo = Boolean(demonstration) || sameValue(failingExpectation, DELIBERATE_MISMATCH_STATE);
+  if (!isDemo && !sameValue(failingExpectation, scenario.expected[step].state)) {
+    return fail('This result is stale: its failing expectation is not in the current pack.');
+  }
+  const baseId = checked.pack.id.replace(REGRESSION_SUFFIX, '');
+  const baseTitle = (REGRESSION_TITLE.exec(scenario.title) || [null, scenario.title])[1];
+  const caseBaseId = scenario.id.replace(REGRESSION_SUFFIX, '');
+  const tag = (isDemo ? '-demo' : '') + '-regression-step-' + step;
+  const action = step === 0 ? null : structuredClone(scenario.actions[step - 1]);
+  const minimal = {
+    format: SCENARIO_PACK_FORMAT,
+    version: SCENARIO_PACK_VERSION,
+    id: baseId + tag,
+    title: (isDemo ? 'Demonstration · ' : 'Regression · ') + baseTitle + ' · step ' + step,
+    description: isDemo
+      ? 'Demonstration only: produced by the deliberate mismatch demo, which replaced the step ' + step + ' expectation on purpose. The built-in pack itself passes.'
+      : 'Smallest failing prefix of ' + caseBaseId + ' through step ' + step + '. Expectations are copied unchanged from the source file; nothing was rebased.',
+    cases: [{
+      app: scenario.app,
+      id: caseBaseId + tag,
+      title: (isDemo ? 'Demonstration · ' : 'Regression · ') + baseTitle + ' · step ' + step,
+      backstory: scenario.backstory || '',
+      actions: structuredClone(scenario.actions.slice(0, step)),
+      expected: result.expected.slice(0, step + 1).map(entry => ({step: entry.step, state: structuredClone(entry.state)}))
+    }]
+  };
+  const minimalChecked = validateScenarioPack(minimal);
+  if (!minimalChecked.ok) return fail('Failing scenario could not be packaged: ' + minimalChecked.error);
+  const diff = diffStates(result.firstMismatch.expected, result.firstMismatch.actual);
+  const replay = runScenarioCase(minimalChecked.pack, adapter);
+  const replayDiff = replay.status === 'mismatch' ? diffStates(replay.firstMismatch.expected, replay.firstMismatch.actual) : null;
+  if (replay.status !== 'mismatch' || replay.firstMismatch.step !== step || !sameValue(replayDiff, diff)) {
+    return fail('The failing scenario did not reproduce the same mismatch, so it was not exported.');
+  }
+  return {
+    ok: true,
+    report: {
+      app: scenario.app,
+      caseId: scenario.id,
+      step,
+      actionIndex: step === 0 ? null : step,
+      action,
+      demonstration: isDemo,
+      diffs: diff.diffs,
+      truncated: diff.truncated,
+      pack: minimalChecked.pack,
+      json: JSON.stringify(minimalChecked.pack, null, 2),
+      filename: 'touchcore-' + scenario.app + (isDemo ? '-regression-demo-step-' : '-regression-step-') + step + '.json'
+    }
   };
 }

@@ -12,5 +12,13 @@ Goal: Provide one tiny input/state runtime driving two genuinely distinct applic
 - **R6.** A portable scenario pack drives either app from the same versioned JSON file, using the real app initial state, reducer and validator in an isolated engine, with a built-in Midnight Drill case, bounded actions, explicit mismatch diagnostics and no live-state mutation.
 - **R7.** A selected live or saved replay step exports as a one-case Daedalus scenario blueprint (the exact recorded prefix plus expected state for every step including step 0) in the existing scenario-pack v1 schema, reopens through Midnight Drill in a fresh browser, and leaves live state, action history, redo and both storage slots untouched.
 - **R8.** The landing page (`touchcore/index.html`) opens with a compact first-run quickstart: it names the shared engine file, gives one exact first action and expected result per app with links to the app and its reducer source, and points to Midnight Drill. It works at 390px, by keyboard, and offline.
+- **R9.** When a Midnight Drill run mismatches, the drill shows an actionable regression report and can export the smallest failing scenario. Acceptance:
+  - The report names the first divergent step and its action, or says the baseline differs at step 0 before any action.
+  - Field-level expected/actual differences come from the real app reducer and the shared `sameValue`, in a stable order (sorted keys, array indexes), with bounded entries, depth and nodes, and "(missing)" kept distinct from empty strings, empty lists, empty objects and null.
+  - The export is a valid `touchcore-scenario-pack` v1 file with one case: the original actions through the failing step and every expectation copied unchanged, including the failing one. A step 0 mismatch exports zero actions.
+  - Reopening the export in a fresh browser, in Hero Trials or Science Playground, reproduces the same step and the same differences.
+  - A deliberate-mismatch demo exports as a labelled demonstration file with a different name and id, and stays labelled when reopened.
+  - Success, rejected files, built-in errors and superseded file reads clear any earlier report; stale results are refused.
+  - Live gameplay, history, redo and storage are never changed. Rows are keyboard-reachable and readable at 390px.
 
 Original work only. Public-source research must be attributed. Documentation should distinguish shipped implementation from planned Kiro work.
