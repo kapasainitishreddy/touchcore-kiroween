@@ -19,6 +19,10 @@ test('landing page has one labelled first-run quickstart before the Midnight Dri
   assert.equal((quickstart.match(/<li>/g) || []).length, 2, 'exactly one step per app');
   assert.ok(overview.indexOf('data-quickstart') < overview.indexOf('aria-label="Midnight Drill quick start"'));
   assert.match(quickstart, /use Midnight Drill below/);
+  // localStorage is shared by every tab, so only a new profile starts fresh.
+  assert.match(quickstart, /restores it in every tab, so these results assume a new browser profile/);
+  assert.match(quickstart, /press the app’s Reset first/);
+  assert.doesNotMatch(quickstart, /fresh tab/);
   assert.match(overview, /<a class="skip-link" href="#main">/);
 });
 
@@ -41,7 +45,8 @@ test('every quickstart link is a real shipped file that the offline cache serves
   assert.match(overview, /import \{ attachOverviewDemo \} from '\.\/overview-demo\.js'/);
   assert.ok(files.includes('touchcore/overview-demo.js'), 'landing page proof module is cached for offline use');
   // Midnight Drill links carry #midnight-drill; the cache key must ignore the fragment.
-  assert.match(worker, / url\.hash='';\n if\(url\.pathname\.endsWith\('\/'\)\)url\.pathname\+='index\.html';/);
+  // \r?\n keeps this portable to core.autocrlf=true checkouts.
+  assert.match(worker, / url\.hash='';\r?\n if\(url\.pathname\.endsWith\('\/'\)\)url\.pathname\+='index\.html';/);
 });
 
 test('quoted Hero Trials first actions match the real reducer and controls', () => {
