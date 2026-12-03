@@ -77,4 +77,7 @@ engine.subscribe((s,count)=>{const exp=experimentOf(s),m=MODELS[exp],av=s[m.a.ke
   return `<tr><td>${i+1}</td><td>${rm.label}</td><td>${ra.toFixed(1)}</td><td>${rb.toFixed(1)}</td><td>${rr.toFixed(3)}</td><td>${c?`×${c.actual.toFixed(2)} (law ×${c.expected.toFixed(2)}) ${c.ok?'✓':'✗'}`:'-'}</td></tr>`}).join('')||'<tr><td colspan="6">No measurements recorded yet.</td></tr>';
  $('#clearlog').disabled=!log.length;$('#history').innerHTML=engine.getEvents().slice(-14).reverse().map(e=>`<li>${e.type}${Number.isFinite(e.payload?.value)?': '+Number(e.payload.value).toFixed(1):''}${e.type==='SET_EXPERIMENT'?': '+e.payload.id:''}</li>`).join('')||'<li>No experiments yet.</li>';});
 
-attachReplayTools(engine,{key:'touchcore.science-playground.events.v3',host:document.querySelector('aside'),scenario:{id:REGRESSION_APPS.science.appId,initialState:initial,reducer:reduceLab,validate:validateLabEvent}});
+attachReplayTools(engine,{key:'touchcore.science-playground.events.v3',host:document.querySelector('aside'),scenario:{id:REGRESSION_APPS.science.appId,initialState:initial,reducer:reduceLab,validate:validateLabEvent},actions:[
+  {label:'Nearer',event:{type:'NUDGE',payload:{value:-.5}}},
+  {label:'Farther',event:{type:'NUDGE',payload:{value:.5}}}
+]});

@@ -106,7 +106,7 @@ test('replay theater is wired as a read-only snapshot inspector in the shared to
   assert.match(js, /<details class="theater-raw" open><summary>Raw snapshot<\/summary>/);
   assert.match(js, /snapshotAt\(theaterTrace,theaterIndex\)/);
   assert.match(js, /describeAction\(snap\.event\)/);
-  assert.match(js, /theaterSource\.value==='branch'\?\(branch\?traceFromRecord\(engine,branch\):\[\]\)/);
+  assert.match(js, /theaterTrace=branch\?traceFromRecord\(engine,branch\):\[\]/);
   assert.match(js, /Saved branch snapshot \(read-only\)/);
   assert.doesNotMatch(js, /data-states/);
   assert.ok(js.indexOf('data-trace') < js.indexOf('id="replay-theater"'), 'inspector follows its trigger');

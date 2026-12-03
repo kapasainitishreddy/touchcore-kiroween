@@ -251,10 +251,46 @@ export function snapshotAt(trace, index) {
   };
 }
 
+/** Restore exactly the selected replay prefix into an isolated fork of the real engine. */
+export function forkAtSnapshot(engine, trace, index) {
+  if (!engine || typeof engine.fork !== 'function') throw new TypeError('A replay engine is required.');
+  if (!Array.isArray(trace) || trace.length === 0) throw new TypeError('A non-empty trace is required.');
+  if (!Number.isInteger(index) || index < 0 || index >= trace.length) throw new RangeError('Snapshot step is outside the trace.');
+  const fork = engine.fork();
+  fork.import({
+    schema: 'touchcore-events-v1',
+    initialState: engine.export().initialState,
+    events: trace.slice(1, index + 1).map(entry => entry.event)
+  });
+  return fork;
+}
+
+/** Try one alternate action from a snapshot on an isolated fork. The live engine is never changed. */
+export function whatIfFromSnapshot(engine, trace, index, action) {
+  const snapshot = snapshotAt(trace, index);
+  if (!action || !action.event || typeof action.event.type !== 'string') throw new TypeError('A valid alternate action is required.');
+  const fork = forkAtSnapshot(engine, trace, index);
+  const recordedNext = index + 1 < trace.length ? (trace[index + 1].event ?? null) : null;
+  let accepted = false, blocked = false, error = null;
+  try { accepted = fork.dispatch(action.event.type, action.event.payload); }
+  catch (failure) { blocked = true; error = failure.message || 'Action failed.'; }
+  if (!accepted) blocked = true;
+  const state = fork.getState();
+  return {
+    label: typeof action.label === 'string' && action.label ? action.label : describeAction(action.event),
+    accepted,
+    blocked,
+    error,
+    recordedNext,
+    state,
+    changes: accepted ? changedFields(snapshot.state, state) : []
+  };
+}
+
 /** Optional DOM adapter. The event runtime itself has no browser dependency. */
-export function attachReplayTools(engine, {key, host, scenario = null}) {
+export function attachReplayTools(engine, {key, host, scenario = null, actions = []}) {
   const root=document.createElement('section');root.className='engine-tools';
-  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><button class="btn ghost" data-compare disabled>Compare saved branch</button><label class="btn ghost">Preview replay<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace aria-expanded="false" aria-controls="replay-theater">Inspect replay states</button></div><section class="replay-theater" id="replay-theater" data-theater aria-label="Replay snapshot inspector" hidden><div class="row"><label>Snapshot <select data-theater-source aria-label="Replay snapshot source"><option value="live">Live route</option><option value="branch">Saved branch</option></select></label><button class="btn ghost" data-theater-back type="button">← Step</button><button class="btn ghost" data-theater-forward type="button">Step →</button></div><label class="row theater-scrub"><span>Step</span><input type="range" min="0" max="0" value="0" step="1" data-theater-range aria-label="Replay snapshot step"><output data-theater-position>0 of 0</output></label><p class="muted" data-theater-action role="status"></p><ul class="theater-changes" data-theater-changes></ul><details class="theater-raw" open><summary>Raw snapshot</summary><pre class="trace-preview" data-theater-snapshot></pre></details><p class="muted" data-theater-note></p></section><p class="muted" data-branch-status role="status" aria-live="polite"></p><label class="row scrub"><span>History</span><input type="range" min="0" max="0" value="0" step="1" data-scrub aria-label="Scrub through your action history"><output data-scrub-out>0 of 0</output></label><p data-status class="muted" role="status"></p><section class="branch-compare" data-compare-panel aria-label="Saved branch comparison" tabindex="-1" hidden><div class="between"><h3 class="eyebrow">Saved branch comparison</h3><button class="btn ghost" data-compare-close type="button">Close</button></div><p class="muted" data-compare-summary role="status" aria-live="polite"></p><div class="row branch-compare-actions"><button class="btn ghost" data-compare-jump type="button" disabled>Go to first divergence</button></div><div data-compare-detail hidden><div class="branch-state"><div><h4 class="eyebrow">Saved branch state</h4><pre data-compare-saved-state></pre></div><div><h4 class="eyebrow">Current state</h4><pre data-compare-current-state></pre></div></div></div><div class="comparison" data-compare-table></div></section><details class="regression-tools" data-regression><summary>Export runnable regression</summary><div class="row"><label>Assertion step <input data-regression-step type="number" min="0" step="1" value="0"></label><button class="btn ghost" data-regression-capture type="button">Capture step</button><button class="btn ghost" data-regression-export type="button" disabled>Export Node test</button></div><p class="muted" data-regression-status role="status"></p><pre class="trace-preview" data-regression-preview hidden></pre></details><details class="parity-lab" data-parity><summary>Input parity lab</summary><p class="muted" data-parity-help></p><div class="row"><button class="btn ghost" data-parity-baseline type="button">Use current state as baseline</button><button class="btn ghost" data-parity-clear type="button">Clear recordings</button></div><div class="row" role="group" aria-label="Record equivalent input path"><button class="btn ghost" data-parity-record="keyboard" type="button">Record keyboard</button><button class="btn ghost" data-parity-record="pointer" type="button">Record click/tap</button><button class="btn ghost" data-parity-record="touch-physical" type="button">Record touch (physical)</button><button class="btn ghost" data-parity-record="touch-emulated" type="button">Record touch (emulated)</button><button class="btn ghost" data-parity-stop type="button" disabled>Stop</button></div><p class="muted" data-parity-status role="status"></p><p class="muted">Touch note: browsers cannot prove physical touch. Use the physical label only on real touch hardware; label DevTools, CDP or synthetic touch as emulated.</p><div class="comparison" data-parity-table></div></details><details class="replay-tools" data-replay tabindex="-1"><summary>Versioned replay</summary><div class="row"><button class="btn ghost" data-replay-export type="button">Export versioned replay</button><button class="btn ghost" data-replay-branch-export type="button" disabled>Export saved branch</button><button class="btn ghost" data-replay-apply type="button" disabled>Apply preview</button><button class="btn ghost" data-replay-cancel type="button" disabled>Cancel</button></div><p class="muted" data-replay-status role="status">No replay selected. Choose “Preview replay” to inspect a legacy or versioned replay before applying it.</p><div data-replay-preview hidden><p class="muted" data-replay-summary></p><pre class="trace-preview" data-replay-state></pre></div></details><details class="midnight-drill" data-drill><summary id="midnight-drill" tabindex="-1">Midnight Drill</summary><p class="muted" data-drill-intro>One portable scenario pack, two apps. Run the built-in crypt ward and probe calibration cases, or open the same JSON file in either app.</p><div class="row"><button class="btn ghost" data-drill-run type="button">Run built-in pack</button><button class="btn ghost" data-drill-download type="button">Download pack</button><button class="btn ghost" data-drill-demo type="button">Run deliberate mismatch demo</button><label class="btn ghost">Open scenario pack<input aria-label="Open scenario pack file" data-drill-file type="file" accept=".json,application/json" hidden></label></div><p class="muted" data-drill-status role="status">Built-in pack ready. No setup needed.</p><div data-drill-result hidden><h4 data-drill-title></h4><p class="muted" data-drill-backstory></p><p data-drill-verdict></p><div class="drill-states" data-drill-states hidden><div><h5 class="eyebrow">Expected</h5><pre data-drill-expected></pre></div><div><h5 class="eyebrow">Actual</h5><pre data-drill-actual></pre></div></div><p class="muted" data-drill-live></p></div></details>';
+  root.innerHTML='<div class="row"><button class="btn ghost" data-redo>Redo</button><button class="btn ghost" data-fork>Save branch point</button><button class="btn ghost" data-return disabled>Return to branch</button><button class="btn ghost" data-compare disabled>Compare saved branch</button><label class="btn ghost">Preview replay<input aria-label="Import events file" data-import type="file" accept=".json,application/json" hidden></label><button class="btn ghost" data-trace aria-expanded="false" aria-controls="replay-theater">Inspect replay states</button></div><section class="replay-theater" id="replay-theater" data-theater aria-label="Replay snapshot inspector" hidden><div class="row"><label>Snapshot <select data-theater-source aria-label="Replay snapshot source"><option value="live">Live route</option><option value="branch">Saved branch</option></select></label><button class="btn ghost" data-theater-back type="button">← Step</button><button class="btn ghost" data-theater-forward type="button">Step →</button></div><label class="row theater-scrub"><span>Step</span><input type="range" min="0" max="0" value="0" step="1" data-theater-range aria-label="Replay snapshot step"><output data-theater-position>0 of 0</output></label><p class="muted" data-theater-action role="status"></p><ul class="theater-changes" data-theater-changes></ul><div class="what-if" data-what-if hidden><div class="eyebrow">What if · one alternate action</div><div class="row" role="group" aria-label="Try one alternate action" data-what-if-actions></div><p class="muted" data-what-if-recorded role="status"></p><div data-what-if-result hidden><p class="muted" data-what-if-summary role="status"></p><ul class="theater-changes" data-what-if-changes></ul></div></div><details class="theater-raw" open><summary>Raw snapshot</summary><pre class="trace-preview" data-theater-snapshot></pre></details><p class="muted" data-theater-note></p></section><p class="muted" data-branch-status role="status" aria-live="polite"></p><label class="row scrub"><span>History</span><input type="range" min="0" max="0" value="0" step="1" data-scrub aria-label="Scrub through your action history"><output data-scrub-out>0 of 0</output></label><p data-status class="muted" role="status"></p><section class="branch-compare" data-compare-panel aria-label="Saved branch comparison" tabindex="-1" hidden><div class="between"><h3 class="eyebrow">Saved branch comparison</h3><button class="btn ghost" data-compare-close type="button">Close</button></div><p class="muted" data-compare-summary role="status" aria-live="polite"></p><div class="row branch-compare-actions"><button class="btn ghost" data-compare-jump type="button" disabled>Go to first divergence</button></div><div data-compare-detail hidden><div class="branch-state"><div><h4 class="eyebrow">Saved branch state</h4><pre data-compare-saved-state></pre></div><div><h4 class="eyebrow">Current state</h4><pre data-compare-current-state></pre></div></div></div><div class="comparison" data-compare-table></div></section><details class="regression-tools" data-regression><summary>Export runnable regression</summary><div class="row"><label>Assertion step <input data-regression-step type="number" min="0" step="1" value="0"></label><button class="btn ghost" data-regression-capture type="button">Capture step</button><button class="btn ghost" data-regression-export type="button" disabled>Export Node test</button></div><p class="muted" data-regression-status role="status"></p><pre class="trace-preview" data-regression-preview hidden></pre></details><details class="parity-lab" data-parity><summary>Input parity lab</summary><p class="muted" data-parity-help></p><div class="row"><button class="btn ghost" data-parity-baseline type="button">Use current state as baseline</button><button class="btn ghost" data-parity-clear type="button">Clear recordings</button></div><div class="row" role="group" aria-label="Record equivalent input path"><button class="btn ghost" data-parity-record="keyboard" type="button">Record keyboard</button><button class="btn ghost" data-parity-record="pointer" type="button">Record click/tap</button><button class="btn ghost" data-parity-record="touch-physical" type="button">Record touch (physical)</button><button class="btn ghost" data-parity-record="touch-emulated" type="button">Record touch (emulated)</button><button class="btn ghost" data-parity-stop type="button" disabled>Stop</button></div><p class="muted" data-parity-status role="status"></p><p class="muted">Touch note: browsers cannot prove physical touch. Use the physical label only on real touch hardware; label DevTools, CDP or synthetic touch as emulated.</p><div class="comparison" data-parity-table></div></details><details class="replay-tools" data-replay tabindex="-1"><summary>Versioned replay</summary><div class="row"><button class="btn ghost" data-replay-export type="button">Export versioned replay</button><button class="btn ghost" data-replay-branch-export type="button" disabled>Export saved branch</button><button class="btn ghost" data-replay-apply type="button" disabled>Apply preview</button><button class="btn ghost" data-replay-cancel type="button" disabled>Cancel</button></div><p class="muted" data-replay-status role="status">No replay selected. Choose “Preview replay” to inspect a legacy or versioned replay before applying it.</p><div data-replay-preview hidden><p class="muted" data-replay-summary></p><pre class="trace-preview" data-replay-state></pre></div></details><details class="midnight-drill" data-drill><summary id="midnight-drill" tabindex="-1">Midnight Drill</summary><p class="muted" data-drill-intro>One portable scenario pack, two apps. Run the built-in crypt ward and probe calibration cases, or open the same JSON file in either app.</p><div class="row"><button class="btn ghost" data-drill-run type="button">Run built-in pack</button><button class="btn ghost" data-drill-download type="button">Download pack</button><button class="btn ghost" data-drill-demo type="button">Run deliberate mismatch demo</button><label class="btn ghost">Open scenario pack<input aria-label="Open scenario pack file" data-drill-file type="file" accept=".json,application/json" hidden></label></div><p class="muted" data-drill-status role="status">Built-in pack ready. No setup needed.</p><div data-drill-result hidden><h4 data-drill-title></h4><p class="muted" data-drill-backstory></p><p data-drill-verdict></p><div class="drill-states" data-drill-states hidden><div><h5 class="eyebrow">Expected</h5><pre data-drill-expected></pre></div><div><h5 class="eyebrow">Actual</h5><pre data-drill-actual></pre></div></div><p class="muted" data-drill-live></p></div></details>';
   host.append(root);
   instrument(engine, trace, key.includes('hero') ? 'Hero Trials' : key.includes('science') ? 'Science Playground' : 'app');
   const shared=document.createElement('section');shared.className='engine-tools shared-prefs';
@@ -539,7 +575,7 @@ export function attachReplayTools(engine, {key, host, scenario = null}) {
   });
   const theaterBox=root.querySelector('[data-theater]'),theaterSource=root.querySelector('[data-theater-source]'),theaterBack=root.querySelector('[data-theater-back]'),theaterForward=root.querySelector('[data-theater-forward]'),theaterRange=root.querySelector('[data-theater-range]'),theaterPosition=root.querySelector('[data-theater-position]'),theaterAction=root.querySelector('[data-theater-action]'),theaterChanges=root.querySelector('[data-theater-changes]'),theaterSnapshot=root.querySelector('[data-theater-snapshot]'),theaterNote=root.querySelector('[data-theater-note]');
   const theaterBranchOption=theaterSource.querySelector('option[value="branch"]');
-  let theaterOpen=false,theaterIndex=0,theaterTrace=[];
+  let theaterOpen=false,theaterIndex=0,theaterTrace=[],theaterCapturedSignature=null;
   const shortValue=value=>{let text;try{text=JSON.stringify(value);}catch{text=String(value);}if(text===undefined)text=String(value);return text.length>48?text.slice(0,45)+'…':text;};
   const refreshTheaterSource=()=>{
     theaterBranchOption.disabled=!branch;
@@ -548,14 +584,72 @@ export function attachReplayTools(engine, {key, host, scenario = null}) {
   };
   const loadTheaterTrace=()=>{
     try{
-      theaterTrace=theaterSource.value==='branch'?(branch?traceFromRecord(engine,branch):[]):engine.trace();
+      if(theaterSource.value==='branch'){
+        theaterTrace=branch?traceFromRecord(engine,branch):[];
+        theaterCapturedSignature=null;
+      }else{
+        theaterTrace=engine.trace();
+        theaterCapturedSignature=JSON.stringify(engine.getEvents());
+      }
     }catch(error){
       theaterTrace=[];
+      theaterCapturedSignature=null;
       theaterNote.textContent='Could not read saved branch: '+error.message;
     }
     if(theaterIndex>=theaterTrace.length)theaterIndex=Math.max(0,theaterTrace.length-1);
   };
+  const whatIfBox=root.querySelector('[data-what-if]'),whatIfActions=root.querySelector('[data-what-if-actions]'),whatIfRecorded=root.querySelector('[data-what-if-recorded]'),whatIfResult=root.querySelector('[data-what-if-result]'),whatIfSummary=root.querySelector('[data-what-if-summary]'),whatIfChanges=root.querySelector('[data-what-if-changes]');
+  const actionList=Array.isArray(actions)?actions.filter(action=>action&&action.event&&typeof action.event.type==='string'):[];
+  const clearWhatIf=()=>{
+    whatIfResult.hidden=true;
+    whatIfSummary.textContent='';
+    whatIfChanges.replaceChildren();
+  };
+  const renderWhatIfRecorded=()=>{
+    if(!theaterTrace.length){whatIfRecorded.textContent='';return;}
+    const next=theaterIndex+1<theaterTrace.length?theaterTrace[theaterIndex+1].event:null;
+    whatIfRecorded.textContent=next?'Recorded next action: '+describeAction(next):'Recorded next action: none (end of this replay).';
+  };
+  const renderWhatIf=result=>{
+    whatIfSummary.textContent=result.blocked
+      ? 'What if · '+result.label+' — blocked'+(result.error?' ('+result.error+')':'')+'; no state change. Live session untouched.'
+      : result.changes.length
+        ? 'What if · '+result.label+' — hypothetical outcome on an isolated fork; live session untouched.'
+        : 'What if · '+result.label+' — same value; no top-level fields changed. Live session untouched.';
+    whatIfChanges.replaceChildren();
+    if(result.blocked){
+      const li=document.createElement('li');li.textContent='Blocked: the action was not applied.';whatIfChanges.append(li);
+    }else if(!result.changes.length){
+      const li=document.createElement('li');li.textContent='No top-level fields changed.';whatIfChanges.append(li);
+    }else{
+      for(const change of result.changes.slice(0,8)){
+        const li=document.createElement('li');li.textContent=change.field+': '+shortValue(change.from)+' → '+shortValue(change.to);whatIfChanges.append(li);
+      }
+      if(result.changes.length>8){const li=document.createElement('li');li.textContent='…and '+(result.changes.length-8)+' more';whatIfChanges.append(li);}
+    }
+    whatIfResult.hidden=false;
+  };
+  const runWhatIf=action=>{
+    if(!theaterTrace.length)return;
+    try{renderWhatIf(whatIfFromSnapshot(engine,theaterTrace,theaterIndex,action));}
+    catch(error){
+      whatIfSummary.textContent='What if · '+(action.label||'alternate action')+' — blocked: '+error.message;
+      whatIfChanges.replaceChildren();
+      whatIfResult.hidden=false;
+    }
+  };
+  if(actionList.length){
+    whatIfBox.hidden=false;
+    for(const [index, action] of actionList.entries()){
+      const button=document.createElement('button');
+      button.type='button';button.className='btn ghost';button.textContent=action.label||describeAction(action.event);
+      button.dataset.whatIfAction=String(index);
+      button.addEventListener('click',()=>runWhatIf(action));
+      whatIfActions.append(button);
+    }
+  }
   const renderTheater=()=>{
+    clearWhatIf();
     const total=Math.max(0,theaterTrace.length-1);
     if(theaterIndex>total)theaterIndex=total;
     theaterRange.max=String(total);theaterRange.value=String(theaterIndex);theaterRange.disabled=total===0;
@@ -566,6 +660,7 @@ export function attachReplayTools(engine, {key, host, scenario = null}) {
       theaterChanges.replaceChildren();
       theaterSnapshot.textContent='';
       theaterNote.textContent=theaterSource.value==='branch'?'No saved branch on this device.':'No actions recorded yet.';
+      renderWhatIfRecorded();
       return;
     }
     const snap=snapshotAt(theaterTrace,theaterIndex);
@@ -582,13 +677,20 @@ export function attachReplayTools(engine, {key, host, scenario = null}) {
       }
       if(snap.changes.length>8){const li=document.createElement('li');li.textContent='…and '+(snap.changes.length-8)+' more';theaterChanges.append(li);}
     }
-    theaterNote.textContent=theaterSource.value==='branch'?'Saved branch snapshot (read-only).':'Live route snapshot (read-only).';
+    const liveChanged=theaterSource.value==='live'&&theaterCapturedSignature!==null&&JSON.stringify(engine.getEvents())!==theaterCapturedSignature;
+    theaterNote.textContent=theaterSource.value==='branch'
+      ? 'Saved branch snapshot (read-only).'
+      : liveChanged
+        ? 'Live route changed — showing the captured replay (read-only).'
+        : 'Live route snapshot (read-only).';
+    renderWhatIfRecorded();
   };
   const theaterTrigger=root.querySelector('[data-trace]');
   theaterTrigger.addEventListener('click',()=>{
     theaterOpen=!theaterOpen;theaterBox.hidden=!theaterOpen;
     theaterTrigger.setAttribute('aria-expanded',String(theaterOpen));
     if(theaterOpen){refreshTheaterSource();theaterIndex=0;loadTheaterTrace();renderTheater();}
+    else clearWhatIf();
   });
   theaterSource.addEventListener('change',()=>{theaterIndex=0;loadTheaterTrace();renderTheater();});
   theaterBack.addEventListener('click',()=>{if(theaterIndex>0){theaterIndex--;renderTheater();}});
@@ -679,6 +781,7 @@ export function attachReplayTools(engine, {key, host, scenario = null}) {
     regressionStep.max=String(pos.total);if(document.activeElement!==regressionStep)regressionStep.value=String(pos.step);
     const stored=suppressCheckpointSave?true:save(key,engine.export());root.querySelector('[data-status]').textContent=count+' actions · '+(stored?'checkpoint saved on this device':'storage unavailable; export your events');
     if(compareOpen)renderComparison();
+    if(theaterOpen)renderTheater();
     if(parityRecording){const count=Math.max(0,engine.getEvents().length-parityRecording.startIndex);parityStatus.textContent='Recording '+parityRecording.label+': '+count+' semantic event'+(count===1?'':'s')+' captured. Stop when done.';}
   });
   return ()=>{stopEngine();window.removeEventListener('hashchange',openDrillFromHash);cancelAnimationFrame(drillFocusFrame);};

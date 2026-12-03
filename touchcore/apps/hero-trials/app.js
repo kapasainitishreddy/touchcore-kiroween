@@ -51,4 +51,9 @@ engine.subscribe((s,count)=>{
  epiloguePanel.hidden=false;}else{epiloguePanel.hidden=true;}}
 });
 
-attachReplayTools(engine,{key:'touchcore.hero-trials.events.v2',host:document.querySelector('aside'),scenario:{id:REGRESSION_APPS.hero.appId,initialState:initial,reducer:moveHero,validate:validateHeroEvent}});
+attachReplayTools(engine,{key:'touchcore.hero-trials.events.v2',host:document.querySelector('aside'),scenario:{id:REGRESSION_APPS.hero.appId,initialState:initial,reducer:moveHero,validate:validateHeroEvent},actions:[
+  {label:'Move up',event:{type:'MOVE',payload:{direction:'up'}}},
+  {label:'Move down',event:{type:'MOVE',payload:{direction:'down'}}},
+  {label:'Move left',event:{type:'MOVE',payload:{direction:'left'}}},
+  {label:'Move right',event:{type:'MOVE',payload:{direction:'right'}}}
+]});
