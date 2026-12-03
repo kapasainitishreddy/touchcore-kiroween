@@ -39,6 +39,8 @@ These are author-prepared handoff tasks, not a record of Kiro execution.
   Exact live-event matches are a no-op preserving redo. Real replacements explain the versioned-replay export path and require confirmation; cancel changes nothing. Confirmed returns validate in isolation, persist the target checkpoint before import, suppress only that synchronous subscriber write, and abort before touching the visible route if the target write fails.
 - [x] Export a saved branch without replacing the live route (Dec 2).
   Added an isolated saved-branch export in the Versioned replay disclosure using the existing versioned envelope and app checks; live state, redo, comparison and storage slots are untouched, and a fresh-context Playwright spec covers reopen/apply and wrong-app rejection.
+- [x] Add Daedalus scenario blueprints (Dec 3).
+  Selected live/saved replay prefix (1–25 events) exports as a one-case scenario-pack v1 with expected states from step 0; existing validator/bounds, no partial downloads, fresh-context Midnight Drill reopen, isolated runtime, and live state/history/redo/storage preserved. Node model tests and a parameterized Playwright download/reopen/mismatch spec. rr's reproducibility principle is cited as design inspiration; no rr code copied.
 - [ ] Run live-origin cross-browser and real-device acceptance tests.
   Attempted in the Dec 2 session: Playwright backend could not reach the sandbox server, evaluate/run-code tools returned schema errors, no local browser binary exists and the npm registry is blocked (403). Node-level export execution and reducer/source tests passed; no browser result is claimed.
 - [ ] Collect real user feedback and improve the primary workflow.

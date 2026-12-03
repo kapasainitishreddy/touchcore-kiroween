@@ -285,6 +285,19 @@ Exact checks run in this session:
 
 The two-minute QA/demo route is on the start page (`touchcore/start/index.html`, section "Two-minute QA route"). No media rights are marked approved and no pre-hackathon dates are inferred.
 
+### Daedalus scenario blueprint (Dec 3, Kiro Web + Amazon Ergo)
+
+Kiro Web session with Amazon Ergo (assistant). The replay inspector now exports the exact displayed live or saved-branch prefix as a one-case `touchcore-scenario-pack` v1 file: `buildScenarioBlueprint` in `touchcore/core/scenario-packs.js` serializes 1–25 recorded actions plus expected state for every step including step 0, reuses the existing validator and 64 KB bound, and returns a useful rejection without downloading for step 0, over-limit prefixes, oversize packs, missing replay data or unavailable app adapters. The shared toolbar adds one compact "Download scenario blueprint" action with original Daedalus workshop framing (Ovid, *Metamorphoses* Book VIII): the useful invention is a blueprint someone else can reproduce, and the file includes recorded inputs and state so it should be shared intentionally. The downloaded file reopens through the existing Midnight Drill import in a fresh browser context and runs in the existing isolated engine; live state, action history, redo and both storage slots are untouched. No new schema and no unknown-app support.
+
+Design inspiration: rr's record/replay reproducibility principle — record once, then reproduce the same execution elsewhere — informs the blueprint's portability. No rr code, assets or dependencies are used. The citation is recorded in `.kiro/specs/touchcore/design.md` and `ATTRIBUTION.md`.
+
+Exact checks run in this session:
+- `npm test`: 303 tests, 303 pass, 0 fail. New `tests/touchcore-daedalus-blueprint.test.mjs` (5 tests) builds blueprints from real Hero and Science reducer traces, verifies exact actions/expected states including step 0, runs them through `runScenarioCase` for a pass and a deliberate first-mismatch diagnostic, builds from a saved branch with live redo intact, and rejects step 0, 26 events, a 70 KB state, an unavailable adapter and a missing action. A source-wiring test pins the blueprint action, feedback text and no live-engine/storage calls in the download handler.
+- `npm run build`: "Built TouchCore into public/".
+- `git diff --check`: clean.
+- `node --check tests/browser/touchcore-daedalus-blueprint.spec.mjs`: syntax only. The Playwright spec drives real native controls in both apps, downloads the blueprint, verifies the JSON, reopens it through Midnight Drill in fresh browser contexts, checks a tampered first mismatch, and asserts both storage slots and visible history are unchanged; it was not executed in this sandbox.
+- Cache token recomputed with the content-hash convention to `touchcore-fa20aa1627b6ff`; the pinned assertion in `tests/touchcore-cache-assets.test.mjs` is updated and reproducibility verified.
+
 ## Models and credits
 Requests used Kiro CLI and Kiro Web. Credits came from the included hackathon bonus pool. No paid plan, top-up or upgrade was used. The account meter lags, so exact spend is not claimed.
 

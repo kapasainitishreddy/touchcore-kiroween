@@ -11,6 +11,11 @@ Use one versioned JSON contract (`touchcore-scenario-pack` v1) with bounded case
 
 Design references: Harel's 1987 statecharts paper informs the explicit state/transition/expected-state-per-step model; Elm's message→update architecture informs the action→reducer split. Both are references only; no external runtime or package is used. Playwright (Apache-2.0) is the parameterized browser verification reference, and Impulse Kit is a presentation reference only.
 
+## Daedalus scenario blueprints
+The replay inspector can export the exact displayed prefix (1–25 events) and its expected states as a one-case `touchcore-scenario-pack` v1 file. The builder reuses the existing validator and bounds, rejects step 0, over-limit or unavailable exports with a status message, and downloads only after validation succeeds. Midnight Drill's existing import runs the file in a fresh isolated engine, so a blueprint is a portable, reproducible test rather than a state mutation. The Daedalus framing is original prose inspired by Ovid's *Metamorphoses* Book VIII: the useful invention is a blueprint someone else can reproduce; the file includes recorded inputs and state, so share it intentionally.
+
+Design inspiration: rr's reproducibility principle — record once, then reproduce the same execution elsewhere — informs the blueprint's record/replay portability. No rr code, assets or dependencies are used.
+
 ## User flow
 1. Open without credentials.
 2. Use a sample scenario to exercise the defining capability.

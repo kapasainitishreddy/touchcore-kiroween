@@ -88,6 +88,54 @@ export function validateScenarioPack(input) {
   return {ok: true, pack: structuredClone(input)};
 }
 
+/**
+ * Build a one-case scenario pack from the exact displayed replay prefix.
+ * The expected timeline includes step 0 and every recorded state through the
+ * selected step. Returns a validated pack or a useful rejection; callers must
+ * not download on failure.
+ */
+export function buildScenarioBlueprint({adapter, trace, index, id, title, description = '', backstory = ''}) {
+  if (!adapter || typeof adapter.id !== 'string' || !adapter.id) return fail('Scenario blueprints are unavailable for this app.');
+  if (!Array.isArray(trace) || trace.length === 0) return fail('No replay is available to blueprint.');
+  if (!Number.isInteger(index) || index < 0 || index >= trace.length) return fail('Choose a replay step to blueprint.');
+  if (typeof id !== 'string' || !id || typeof title !== 'string' || !title) return fail('Blueprint identity is missing.');
+  const actions = [];
+  for (let step = 1; step <= index; step++) {
+    const event = trace[step] && trace[step].event;
+    if (!event || typeof event.type !== 'string' || !event.payload || typeof event.payload !== 'object') {
+      return fail('The selected replay prefix is missing an action at step ' + step + '.');
+    }
+    actions.push({type: event.type, payload: structuredClone(event.payload)});
+  }
+  if (actions.length < 1) return fail('Select a step with at least one recorded action (1–25 events).');
+  if (actions.length > MAX_CASE_ACTIONS) {
+    return fail('This blueprint has ' + actions.length + ' events; choose a step with at most ' + MAX_CASE_ACTIONS + '.');
+  }
+  const expected = [];
+  for (let step = 0; step <= index; step++) {
+    if (!trace[step] || !('state' in trace[step])) return fail('The selected replay prefix is missing state at step ' + step + '.');
+    expected.push({step, state: structuredClone(trace[step].state)});
+  }
+  const pack = {
+    format: SCENARIO_PACK_FORMAT,
+    version: SCENARIO_PACK_VERSION,
+    id,
+    title,
+    description,
+    cases: [{
+      app: adapter.id,
+      id: id + '-' + adapter.id,
+      title,
+      backstory,
+      actions,
+      expected
+    }]
+  };
+  const checked = validateScenarioPack(pack);
+  if (!checked.ok) return fail(checked.error);
+  return {ok: true, pack: checked.pack, json: JSON.stringify(checked.pack, null, 2)};
+}
+
 /** Parse and validate JSON text with an explicit byte bound. */
 export function parseScenarioPack(text) {
   if (typeof text !== 'string') return fail('Pack must be JSON text.');
