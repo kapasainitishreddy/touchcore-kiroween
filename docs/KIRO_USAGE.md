@@ -133,7 +133,8 @@ Primary sources and concrete decisions:
 
 Exact checks run for this feature:
 - `node --test tests/touchcore-scenario-packs.test.mjs`: 14 tests, 14 pass, 0 fail.
-- `npm test`: 262 tests, 262 pass, 0 fail.
+- `node --test tests/touchcore-drill-entry.test.mjs`: 3 tests, 3 pass, 0 fail.
+- `npm test`: 265 tests, 265 pass, 0 fail.
 - `npm run build`: "Built TouchCore into public/".
 - `git diff --check`: clean.
 - Coverage: built-in validation and download parity, both real reducers, per-app case selection, deliberate mismatch with unchanged actions, live state/history isolation, malformed/oversized/missing/wrong-app rejection, action/case bounds, safe keys, no dynamic execution, offline cache entries and shared app adapters.
@@ -141,6 +142,21 @@ Exact checks run for this feature:
 - Commit: see the Midnight Drill commit on `feat/midnight-drill` (exact hash in the session report).
 
 Credit: Kiro Web with Amazon Ergo only. Web search/fetch was used for the primary-source checks above; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed; the last verified TouchCore category figure remains 49.11 before this session, and no new numeric spend is claimed.
+
+### Midnight Drill entry links (Dec 2, Kiro Web + Amazon Ergo)
+The overview now has a compact first-screen "Midnight Drill" entry with two meaningful links: `apps/hero-trials/#midnight-drill` (crypt ward) and `apps/science-playground/#midnight-drill` (overnight calibration). The links reuse the existing `.row`, `.btn` and `.eyebrow` styles plus a small responsive rule in `touchcore/polish.css`; at 390px the entry stacks vertically. No app URLs changed and the gameplay/demo is untouched.
+
+The shared toolbar now acts only when the URL fragment is exactly `#midnight-drill`: it opens the existing Midnight Drill disclosure, scrolls it into view, and focuses its summary. It handles both initial navigation and later `hashchange` navigation, and its teardown removes the listener. Ordinary loads and other fragments do nothing: no auto-run, no engine dispatch, no seek, and no state/history changes. The disclosure has `id="midnight-drill"` and its summary has `tabindex="-1"` for focus. Cache token moved to `touchcore-04e5793dd73c45`.
+
+Exact checks run for this feature:
+- `node --test tests/touchcore-drill-entry.test.mjs`: 3 tests, 3 pass, 0 fail.
+- `npm test`: 265 tests, 265 pass, 0 fail.
+- `npm run build`: "Built TouchCore into public/".
+- `git diff --check`: clean.
+- Added `tests/touchcore-drill-entry.browser.cjs`: real overview-to-app navigation for both apps at 390px, accessible focus, intact saved state/history, explicit drill run, and equivalent hash navigation. It requires Playwright and `npm start`; it was not executed in this sandbox because no browser or Playwright runtime is available.
+- Commit: see the drill-entry commit on `feat/midnight-drill` (exact hash in the session report).
+
+Credit: Kiro Web with Amazon Ergo only; no external model, subagent, CLI or IDE request. Exact Kiro credit metering is not exposed; no new numeric spend is claimed.
 
 ### Single-action export regression fix (Dec 2, Kiro Web + Amazon Ergo)
 Browser acceptance at commit `1457040` found a real regression: after one Hero move, Capture step succeeded but Export Node test reported "Assertion step is outside the recorded trace." Root cause: the toolbar stored the capture as `step`, while `buildRegressionTest` destructures `assertionStep`, so every UI export passed `undefined`. Both apps share the toolbar, so both were affected. The service-worker cache was bumped to `touchcore-04e5793dd73c43` so cache-first offline clients receive the fixed toolbar.
@@ -161,14 +177,15 @@ Real-browser UI tests were requested for all three workflows. They could not be 
 - The Playwright power's browser backend refused `http://127.0.0.1:8123` and `http://169.254.255.194:8124`; `http://host.docker.internal:8124` returned 403.
 - `browser_run_code_unsafe` and `browser_evaluate` returned schema errors (`tool_id` required), and a local data-URL harness could not be transferred reliably through the browser tool's URL argument.
 - No Chromium/Firefox binary is installed, and `npm view playwright` is blocked by registry policy (403).
-What did run: real child-process execution of the exported Hero and Science tests (passing and deliberately failing paths), reducer-level parity tests, migration/preview/atomic-apply tests, accessibility/offline source contracts, the full suite and the build. A runnable Playwright spec now exists at `tests/browser/touchcore-regression-export.spec.mjs`, and a parameterized Midnight Drill acceptance spec exists at `tests/browser/touchcore-midnight-drill.spec.mjs`, but neither could be executed in this sandbox for the reasons above.
+What did run: real child-process execution of the exported Hero and Science tests (passing and deliberately failing paths), reducer-level parity tests, migration/preview/atomic-apply tests, accessibility/offline source contracts, the full suite and the build. A runnable Playwright spec now exists at `tests/browser/touchcore-regression-export.spec.mjs`, a parameterized Midnight Drill acceptance spec exists at `tests/browser/touchcore-midnight-drill.spec.mjs`, and a drill-entry navigation spec exists at `tests/browser/touchcore-drill-entry.browser.cjs`, but none could be executed in this sandbox for the reasons above.
 
 Final checks on `feat/compare-saved-branch`:
 - `node --test tests/touchcore-regression-export.test.mjs`: 9 tests, 9 pass, 0 fail.
 - `node --test tests/touchcore-parity-lab.test.mjs`: 11 tests, 11 pass, 0 fail.
 - `node --test tests/touchcore-replay-migrations.test.mjs`: 11 tests, 11 pass, 0 fail.
 - `node --test tests/touchcore-scenario-packs.test.mjs`: 14 tests, 14 pass, 0 fail.
-- `npm test`: 262 tests, 262 pass, 0 fail.
+- `node --test tests/touchcore-drill-entry.test.mjs`: 3 tests, 3 pass, 0 fail.
+- `npm test`: 265 tests, 265 pass, 0 fail.
 - `npm run build`: "Built TouchCore into public/".
 - `git diff --check`: clean.
 - Commits in order: `91ab45e` (replay to runnable regression), `4b487fc` (input parity lab), `68cfec2` (versioned replays).

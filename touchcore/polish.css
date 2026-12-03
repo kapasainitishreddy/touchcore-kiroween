@@ -23,3 +23,8 @@ body .btn{min-width:44px}
 
 /* History scrubber */
 .engine-tools .scrub{display:flex;align-items:center;gap:12px;margin:8px 0}.engine-tools .scrub input[type=range]{flex:1;min-width:0}.engine-tools .scrub output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+/* Midnight Drill quick entry on the overview */
+.drill-entry{align-items:center;gap:10px;margin:16px 0 0;padding:12px 14px;border:1px solid #8884;border-radius:14px}
+.drill-entry .eyebrow{margin:0 auto 0 0}
+.drill-entry .btn{min-height:44px}
+@media(max-width:560px){.drill-entry{align-items:stretch;flex-direction:column}.drill-entry .eyebrow{margin:0}}
