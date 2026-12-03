@@ -30,6 +30,18 @@ export function createReplay(engine, {app = 'unknown'} = {}) {
   return {format: REPLAY_FORMAT, version: REPLAY_VERSION, app: String(app || 'unknown'), payload: engine.export()};
 }
 
+/**
+ * Export a saved branch record without touching the live engine. The record is
+ * imported into an isolated fork, then wrapped in the same versioned envelope
+ * used by live exports.
+ */
+export function createReplayFromRecord(engine, record, {app = 'unknown'} = {}) {
+  if (!engine || typeof engine.fork !== 'function') throw new TypeError('An engine is required to export a saved branch.');
+  const scratch = engine.fork();
+  scratch.import(record);
+  return createReplay(scratch, {app});
+}
+
 const MIGRATIONS = {
   0: {
     to: 1,
