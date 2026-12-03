@@ -71,8 +71,11 @@ test('equivalent hash navigation opens the drill without a reload', async ({page
   await expect(summary).toBeFocused();
   await expect(summary).toBeInViewport();
 
+  const stableControl = page.locator('[data-move="right"]');
+  await stableControl.focus();
   await page.locator('details[data-drill]').evaluate(el => { el.open = false; });
   await page.evaluate(() => { window.location.hash = 'somewhere-else'; });
   await expect(details).toHaveJSProperty('open', false);
+  await expect(stableControl).toBeFocused();
   await expect(summary).not.toBeFocused();
 });

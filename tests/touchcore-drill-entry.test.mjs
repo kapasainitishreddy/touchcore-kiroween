@@ -21,12 +21,14 @@ test('overview exposes compact Midnight Drill links to both app fragments', () =
 
 test('toolbar opens and focuses the drill only for the explicit fragment', () => {
   const js = read('touchcore/core/toolbar.js');
-  assert.match(js, /<details class="midnight-drill" data-drill id="midnight-drill"><summary tabindex="-1">Midnight Drill<\/summary>/);
+  assert.match(js, /<details class="midnight-drill" data-drill><summary id="midnight-drill" tabindex="-1">Midnight Drill<\/summary>/);
   assert.match(js, /window\.location\.hash!=='#midnight-drill'/);
   assert.match(js, /drillBox\.open=true/);
   assert.match(js, /scrollIntoView\?\.\(\{block:'start'\}\)/);
   assert.match(js, /focus\?\.\(\{preventScroll:true\}\)/);
   assert.match(js, /addEventListener\('hashchange',openDrillFromHash\)/);
+  assert.match(js, /document\.readyState==='complete'/);
+  assert.match(js, /requestAnimationFrame\(focusDrill\)/);
   const start = js.indexOf('const openDrillFromHash=');
   const end = js.indexOf("window.addEventListener('hashchange'", start);
   assert.ok(start >= 0 && end > start, 'hash handler found');
@@ -39,7 +41,7 @@ test('toolbar opens and focuses the drill only for the explicit fragment', () =>
 
 test('drill entry ships in the refreshed offline cache', () => {
   const sw = read('service-worker.js');
-  assert.doesNotMatch(sw, /touchcore-04e5793dd73c44/);
+  assert.doesNotMatch(sw, /touchcore-04e5793dd73c45/);
   assert.match(sw, /"touchcore\/index\.html"/);
   assert.match(sw, /"touchcore\/polish\.css"/);
 });
