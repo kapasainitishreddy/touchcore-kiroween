@@ -175,4 +175,5 @@ test('durable branch code is in the refreshed offline cache', () => {
   const sw = read('service-worker.js');
   assert.doesNotMatch(sw, /touchcore-04e5793dd73c46/);
   assert.doesNotMatch(sw, /touchcore-04e5793dd73c48/);
+  assert.doesNotMatch(sw, /touchcore-04e5793dd73c49/);
 });

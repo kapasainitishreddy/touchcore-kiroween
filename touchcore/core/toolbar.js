@@ -232,7 +232,7 @@ export function attachReplayTools(engine, {key, host, scenario = null}) {
   trace.subscribe(rows=>{empty.hidden=rows.length>0;list.replaceChildren(...rows.slice(-8).reverse().map(r=>{const li=document.createElement('li');li.textContent='#'+r.n+' · input: '+r.input+' → action: '+r.action+' → handler: '+r.handler+' → '+r.outcome;return li;}));});
   const saved=load(key,null);
   try{if(saved)engine.import(saved);}catch{toast('Invalid event checkpoint discarded.');}
-  let branch=null,branchStep=0,compareOpen=false,lastComparison=null,lastCheckpointSaved=true;
+  let branch=null,branchStep=0,compareOpen=false,lastComparison=null,suppressCheckpointSave=false;
   const compareButton=root.querySelector('[data-compare]'),comparePanel=root.querySelector('[data-compare-panel]'),compareSummary=root.querySelector('[data-compare-summary]'),compareTable=root.querySelector('[data-compare-table]'),compareJump=root.querySelector('[data-compare-jump]'),compareDetail=root.querySelector('[data-compare-detail]'),compareSavedState=root.querySelector('[data-compare-saved-state]'),compareCurrentState=root.querySelector('[data-compare-current-state]');
   const branchStatus=root.querySelector('[data-branch-status]');
   const setBranchStatus=message=>{branchStatus.textContent=message;};
@@ -477,29 +477,26 @@ export function attachReplayTools(engine, {key, host, scenario = null}) {
       toast('Saved branch is invalid; live session unchanged.');
       return;
     }
-    if(hasLiveHistory){
-      const savedRoute=save(key,engine.export());
-      if(!savedRoute){
-        setBranchStatus('Could not save your current route on this device. Return cancelled; your live session is unchanged.');
-        toast('Return cancelled: your current route could not be saved.');
-        return;
-      }
+    const liveRecord=engine.export();
+    const targetSaved=save(key,branch);
+    if(!targetSaved){
+      setBranchStatus('Could not save the saved branch on this device. Return cancelled; your live session is unchanged.');
+      toast('Return cancelled: the saved branch could not be written.');
+      return;
     }
+    suppressCheckpointSave=true;
     try{
       engine.import(branch);
     }catch(error){
-      setBranchStatus('Could not restore saved branch. Your live session is unchanged.');
+      suppressCheckpointSave=false;
+      const restored=save(key,liveRecord);
+      setBranchStatus('Could not restore saved branch. Your live session is unchanged.'+(restored?'':' The previous checkpoint could not be rewritten.'));
       toast('Saved branch could not be restored; live session unchanged.');
       return;
     }
-    const savedNewState=lastCheckpointSaved;
-    if(savedNewState){
-      setBranchStatus('Returned to saved branch (step '+branchStep+').');
-      toast('Returned to saved branch.');
-    }else{
-      setBranchStatus('Returned to saved branch, but this device could not save the new state. Your previous route is still saved on this device.');
-      toast('Returned to branch, but the new state could not be saved. Previous route kept on this device.');
-    }
+    suppressCheckpointSave=false;
+    setBranchStatus('Returned to saved branch (step '+branchStep+').');
+    toast('Returned to saved branch.');
     if(compareOpen)renderComparison();
   });
   root.querySelector('[data-trace]').addEventListener('click',()=>{
@@ -577,7 +574,7 @@ export function attachReplayTools(engine, {key, host, scenario = null}) {
   const stopEngine=engine.subscribe((state,count)=>{
     const pos=engine.position();scrub.max=String(pos.total);scrub.value=String(pos.step);scrub.disabled=pos.total===0;scrubOut.textContent=pos.step+' of '+pos.total;
     regressionStep.max=String(pos.total);if(document.activeElement!==regressionStep)regressionStep.value=String(pos.step);
-    const stored=save(key,engine.export());lastCheckpointSaved=stored;root.querySelector('[data-status]').textContent=count+' actions · '+(stored?'checkpoint saved on this device':'storage unavailable; export your events');
+    const stored=suppressCheckpointSave?true:save(key,engine.export());root.querySelector('[data-status]').textContent=count+' actions · '+(stored?'checkpoint saved on this device':'storage unavailable; export your events');
     const box=root.querySelector('[data-states]');if(!box.hidden)box.textContent=JSON.stringify(engine.trace(),null,2);
     if(compareOpen)renderComparison();
     if(parityRecording){const count=Math.max(0,engine.getEvents().length-parityRecording.startIndex);parityStatus.textContent='Recording '+parityRecording.label+': '+count+' semantic event'+(count===1?'':'s')+' captured. Stop when done.';}

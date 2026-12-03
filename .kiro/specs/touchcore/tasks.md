@@ -36,7 +36,7 @@ These are author-prepared handoff tasks, not a record of Kiro execution.
 - [x] Fix offline cache activation (Dec 2).
   Removed the stale `touchcore/core/midnight-drill-pack.js` cache entry that 404ed `cache.addAll`; cache token `touchcore-04e5793dd73c48`; a release test now asserts every FILES asset exists and is unique.
 - [x] Guard Return to branch with confirmation and safe persistence (Dec 2).
-  Exact live-event matches are a no-op preserving redo. Real replacements explain the versioned-replay export path and require confirmation; cancel changes nothing. Confirmed returns validate in isolation, pre-save the live route through the existing autosave path, abort if that write fails, and report post-return save failures truthfully.
+  Exact live-event matches are a no-op preserving redo. Real replacements explain the versioned-replay export path and require confirmation; cancel changes nothing. Confirmed returns validate in isolation, persist the target checkpoint before import, suppress only that synchronous subscriber write, and abort before touching the visible route if the target write fails.
 - [ ] Run live-origin cross-browser and real-device acceptance tests.
   Attempted in the Dec 2 session: Playwright backend could not reach the sandbox server, evaluate/run-code tools returned schema errors, no local browser binary exists and the npm registry is blocked (403). Node-level export execution and reducer/source tests passed; no browser result is claimed.
 - [ ] Collect real user feedback and improve the primary workflow.
