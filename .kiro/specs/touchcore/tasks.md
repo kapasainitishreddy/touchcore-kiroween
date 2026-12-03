@@ -31,6 +31,8 @@ These are author-prepared handoff tasks, not a record of Kiro execution.
   Versioned JSON contract, bounded pure validation/migration-free runner over the existing engine, built-in two-app pack with golden states, isolated run, first-mismatch diagnostic, deliberate expectation demo, live state/history proof, download/reopen workflow, model tests and a parameterized Playwright spec.
 - [x] Add Midnight Drill entry links (Dec 2).
   Compact first-screen overview links to `#midnight-drill` in both apps; the shared toolbar opens/scrolls/focuses the existing disclosure on initial and hash navigation only, with no auto-run or state/history changes. Responsive at 390px and covered by a runnable Playwright navigation spec.
+- [x] Persist one validated branch per app checkpoint key (Dec 2).
+  Durable `{version, step, record}` slots under `<app key>.branch`, isolated validation in a fork, reload-safe Return/Compare, failed-write atomicity and clear status; corrupt branches never touch live state. Covered by unit tests and a Playwright reload/isolation spec.
 - [ ] Run live-origin cross-browser and real-device acceptance tests.
   Attempted in the Dec 2 session: Playwright backend could not reach the sandbox server, evaluate/run-code tools returned schema errors, no local browser binary exists and the npm registry is blocked (403). Node-level export execution and reducer/source tests passed; no browser result is claimed.
 - [ ] Collect real user feedback and improve the primary workflow.

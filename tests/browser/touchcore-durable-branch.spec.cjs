@@ -1,0 +1,91 @@
+// Browser acceptance for durable saved branches.
+// Requires Playwright and a running app server:
+//   npm start
+//   npx playwright test tests/browser/touchcore-durable-branch.spec.cjs
+const {test, expect} = require('@playwright/test');
+
+const baseURL = process.env.TOUCHCORE_BASE_URL || 'http://127.0.0.1:8080';
+const heroKey = 'touchcore.hero-trials.events.v2';
+const scienceKey = 'touchcore.science-playground.events.v3';
+
+test.use({viewport: {width: 390, height: 844}});
+
+test('Hero branch survives reload, compares, restores, and a failed overwrite keeps the prior branch', async ({page}) => {
+  await page.goto(baseURL + '/touchcore/apps/hero-trials/');
+  await page.locator('[data-move="right"]').click();
+  await page.locator('[data-fork]').click();
+  await expect(page.locator('[data-branch-status]')).toContainText('Branch point saved on this device (step 1).');
+  const savedRaw = await page.evaluate(key => localStorage.getItem(key + '.branch'), heroKey);
+  expect(savedRaw).toBeTruthy();
+
+  await page.locator('[data-move="up"]').click();
+  const liveHistory = await page.locator('#history').textContent();
+
+  // Simulate a full storage failure for the branch slot only.
+  await page.evaluate(key => {
+    window.__originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(k, value) {
+      if (k === key + '.branch') throw new Error('QuotaExceededError');
+      return window.__originalSetItem.call(this, k, value);
+    };
+  }, heroKey);
+  await page.locator('[data-fork]').click();
+  await expect(page.locator('[data-branch-status]')).toContainText('Previous saved branch is unchanged.');
+  await expect(page.locator('.toast')).toContainText('Branch not saved');
+  expect(await page.evaluate(key => localStorage.getItem(key + '.branch'), heroKey)).toBe(savedRaw);
+  await page.evaluate(() => { Storage.prototype.setItem = window.__originalSetItem; });
+
+  await page.reload();
+  await expect(page.locator('[data-return]')).toBeEnabled();
+  await expect(page.locator('[data-compare]')).toBeEnabled();
+  await expect(page.locator('[data-branch-status]')).toContainText('Saved branch restored');
+  await expect(page.locator('#history')).toHaveText(liveHistory);
+
+  await page.locator('[data-compare]').click();
+  await expect(page.locator('[data-compare-panel]')).toBeVisible();
+  await expect(page.locator('[data-compare-summary]')).toContainText('First divergence at step 2');
+
+  await page.locator('[data-return]').click();
+  await expect(page.locator('[data-branch-status]')).toContainText('Returned to saved branch (step 1).');
+  await expect(page.locator('#history li')).toHaveCount(1);
+});
+
+test('Hero and Science branch slots stay isolated', async ({page}) => {
+  await page.goto(baseURL + '/touchcore/apps/hero-trials/');
+  await page.locator('[data-move="right"]').click();
+  await page.locator('[data-fork]').click();
+  const heroBranch = await page.evaluate(key => localStorage.getItem(key + '.branch'), heroKey);
+  expect(heroBranch).toBeTruthy();
+
+  await page.goto(baseURL + '/touchcore/apps/science-playground/');
+  await page.locator('#far').click();
+  await page.locator('[data-fork]').click();
+  await expect(page.locator('[data-branch-status]')).toContainText('Branch point saved on this device (step 1).');
+  const scienceBranch = await page.evaluate(key => localStorage.getItem(key + '.branch'), scienceKey);
+  expect(scienceBranch).toBeTruthy();
+  expect(await page.evaluate(key => localStorage.getItem(key + '.branch'), heroKey)).toBe(heroBranch);
+
+  await page.reload();
+  await expect(page.locator('[data-return]')).toBeEnabled();
+  await expect(page.locator('[data-compare]')).toBeEnabled();
+  await expect(page.locator('[data-branch-status]')).toContainText('Saved branch restored');
+});
+
+test('a corrupt saved branch leaves live progress untouched', async ({page}) => {
+  await page.goto(baseURL + '/touchcore/apps/hero-trials/');
+  await page.locator('[data-move="right"]').click();
+  await page.locator('[data-fork]').click();
+  await page.locator('[data-move="up"]').click();
+  const liveCheckpoint = await page.evaluate(key => localStorage.getItem(key), heroKey);
+  const liveHistory = await page.locator('#history').textContent();
+
+  await page.evaluate(key => localStorage.setItem(key + '.branch', '{corrupt json'), heroKey);
+  await page.reload();
+
+  await expect(page.locator('[data-return]')).toBeDisabled();
+  await expect(page.locator('[data-compare]')).toBeDisabled();
+  await expect(page.locator('[data-branch-status]')).toContainText('invalid');
+  await expect(page.locator('[data-branch-status]')).toContainText('unchanged');
+  expect(await page.evaluate(key => localStorage.getItem(key), heroKey)).toBe(liveCheckpoint);
+  await expect(page.locator('#history')).toHaveText(liveHistory);
+});
