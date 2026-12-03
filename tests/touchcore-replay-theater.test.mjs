@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {dirname, join} from 'node:path';
 import {createEngine} from '../touchcore/core/engine.js';
-import {changedFields, snapshotAt, traceFromRecord, describeTraceEvent} from '../touchcore/core/toolbar.js';
+import {changedFields, snapshotAt, traceFromRecord, describeTraceEvent, describeAction} from '../touchcore/core/toolbar.js';
 
 const initial = {count: 0, log: []};
 function reducer(state, event) {
@@ -82,16 +82,33 @@ test('snapshotAt reads a saved branch trace without touching the live engine', (
   assert.deepEqual(engine.getEvents(), beforeEvents);
 });
 
+test('describeAction renders readable MOVE and NUDGE labels with a generic fallback', () => {
+  assert.equal(describeAction({type: 'MOVE', payload: {direction: 'left'}}), 'Move left');
+  assert.equal(describeAction({type: 'MOVE', payload: {direction: 'up'}}), 'Move up');
+  assert.equal(describeAction({type: 'NUDGE', payload: {value: -0.5}}), 'Nudge nearer');
+  assert.equal(describeAction({type: 'NUDGE', payload: {value: 0.5}}), 'Nudge farther');
+  assert.equal(describeAction({type: 'NUDGE', payload: {value: 0}}), 'NUDGE {"value":0}');
+  assert.equal(describeAction({type: 'ADD', payload: {by: 1}}), 'ADD {"by":1}');
+  assert.equal(describeAction(null), 'No action');
+});
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = path => readFileSync(join(root, path), 'utf8');
 
 test('replay theater is wired as a read-only snapshot inspector in the shared toolbar', () => {
   const js = read('touchcore/core/toolbar.js');
-  assert.match(js, /data-theater aria-label="Replay snapshot inspector" hidden/);
+  assert.match(js, /id="replay-theater" data-theater aria-label="Replay snapshot inspector" hidden/);
+  assert.match(js, /data-trace aria-expanded="false" aria-controls="replay-theater"/);
+  assert.match(js, /setAttribute\('aria-expanded',String\(theaterOpen\)\)/);
   assert.match(js, /data-theater-source aria-label="Replay snapshot source"/);
   assert.match(js, /data-theater-range aria-label="Replay snapshot step"/);
   assert.match(js, /data-theater-changes/);
+  assert.match(js, /<details class="theater-raw" open><summary>Raw snapshot<\/summary>/);
   assert.match(js, /snapshotAt\(theaterTrace,theaterIndex\)/);
+  assert.match(js, /describeAction\(snap\.event\)/);
   assert.match(js, /theaterSource\.value==='branch'\?\(branch\?traceFromRecord\(engine,branch\):\[\]\)/);
   assert.match(js, /Saved branch snapshot \(read-only\)/);
+  assert.doesNotMatch(js, /data-states/);
+  assert.ok(js.indexOf('data-trace') < js.indexOf('id="replay-theater"'), 'inspector follows its trigger');
+  assert.ok(js.indexOf('id="replay-theater"') < js.indexOf('data-branch-status'), 'inspector sits directly under the trigger row');
 });
