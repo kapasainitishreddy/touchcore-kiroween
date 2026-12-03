@@ -1,1 +1,138 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="refresh" content="0;url=./touchcore/"><title>TouchCore</title><meta name="description" content="One interaction runtime. Two different applications."><meta name="standalone-product" content="touchcore"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"></head><body><a href="./touchcore/">Open TouchCore</a></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TouchCore · Kiroween — One runtime. Two haunted applications.</title>
+<meta name="description" content="TouchCore is one event-driven interaction runtime behind two independent applications: a haunted-crypt game and a midnight science lab. Enter the framework, play Hero Trials, or open the Kiroween Creature Codex.">
+<meta name="theme-color" content="#0a0810">
+<meta name="standalone-product" content="touchcore">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+:root{
+  --bg:#0a0810;
+  --surface:#141019;
+  --white:#f3ead8;
+  --sub:#b8a98f;
+  --accent:#f0b36a;
+  --gold:#f1e3b0;
+  --line:#f0b36a29;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+}
+body{background:var(--bg);color:var(--white)}
+a{color:inherit}
+.skip-link{position:absolute;left:16px;top:-60px;z-index:20;background:var(--accent);color:#160e05;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;transition:top .15s}
+.skip-link:focus{top:12px}
+.shell{min-height:100vh;position:relative;overflow:hidden;background:
+  radial-gradient(ellipse 60% 42% at 82% -4%,#f0b36a17,transparent 70%),
+  radial-gradient(ellipse 50% 36% at 4% 100%,#8b5cf612,transparent 70%),
+  var(--bg)}
+.shell::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(340px 340px at 80% 6%,#f1e3b014,transparent 70%)}
+.topbar{position:relative;z-index:2;display:flex;gap:20px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:17px clamp(16px,4vw,48px);background:#0a0810b8}
+.brand{display:flex;gap:11px;align-items:center;font:700 15px var(--display);letter-spacing:-.02em}
+.brand-mark{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(140deg,var(--accent),#8a4a22);color:#160e05;font-weight:800}
+.toplinks{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.toplinks a{font-size:12px;color:#cbbda4}
+.toplinks a:hover{color:var(--gold)}
+main{position:relative;z-index:1}
+.hero{max-width:1230px;margin:0 auto;padding:clamp(56px,9vw,110px) clamp(16px,4vw,48px) clamp(40px,6vw,72px)}
+.eyebrow{color:var(--accent)}
+.hero h1{font-family:var(--display);font-weight:600;letter-spacing:-.04em;font-size:clamp(42px,6.4vw,82px);line-height:1.02;margin:16px 0 22px;max-width:14ch;text-shadow:0 0 44px #f0b36a2e}
+.hero h1 em{font-family:var(--serif);font-weight:600;color:var(--gold)}
+.hero-sub{max-width:58ch;font-size:16px;line-height:1.75;color:var(--sub);margin:0 0 30px}
+.hero-sub strong{color:var(--white);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{min-height:44px;padding:11px 20px;font-size:13px}
+.btn.primary{background:linear-gradient(160deg,#f4c584,#e09a52);color:#160e05;border:1px solid #f0b36a;box-shadow:0 10px 30px #0007,0 0 26px #f0b36a26}
+.btn.primary:hover:not(:disabled){background:linear-gradient(160deg,#ffdba6,#efa95f);transform:translateY(-1px)}
+.btn.ghost{background:#f0b36a0a;border-color:#f0b36a40;color:#ecd9b8}
+.btn.ghost:hover:not(:disabled){background:#f0b36a1c}
+.meta{margin:26px 0 0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8f8069}
+.gates{max-width:1230px;margin:0 auto;padding:0 clamp(16px,4vw,48px) clamp(48px,7vw,84px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.gate{position:relative;display:flex;flex-direction:column;gap:10px;padding:24px 22px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(165deg,#171221ee,#0f0c16ee);transition:border-color .18s,transform .18s,box-shadow .18s}
+.gate:hover{border-color:#f0b36a80;transform:translateY(-3px);box-shadow:0 22px 50px #0009,0 0 30px #f0b36a14}
+.gate .sigil{font-size:34px;line-height:1;filter:saturate(.85)}
+.gate h2{font:600 22px var(--display);letter-spacing:-.02em;margin:2px 0 0;color:var(--gold)}
+.gate p{font-size:13px;line-height:1.7;color:var(--sub);margin:0;flex:1}
+.gate .go{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--accent);text-transform:uppercase}
+.gate:hover .go{color:var(--gold)}
+.gate .tag{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8f8069;font-weight:700}
+.footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:24px clamp(16px,4vw,48px);display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:space-between;align-items:center;font-size:12px;color:#8f8069;background:#0a0810b8}
+.footer nav{display:flex;flex-wrap:wrap;gap:18px}
+.footer a{color:#cbbda4}
+.footer a:hover{color:var(--gold)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+@media(max-width:1000px){.gates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.gates{grid-template-columns:1fr}.hero h1{max-width:none}.topbar{gap:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.gate,.btn,.skip-link{transition:none}.gate:hover{transform:none}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell">
+<header class="topbar">
+  <a class="brand" href="./" aria-label="TouchCore home"><span class="brand-mark" aria-hidden="true">T</span>TouchCore</a>
+  <nav class="toplinks" aria-label="Primary">
+    <a href="./touchcore/">Framework</a>
+    <a href="./touchcore/apps/hero-trials/">Hero Trials</a>
+    <a href="./codex/">Creature Codex</a>
+    <a href="https://github.com/kapasainitishreddy/touchcore-kiroween">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="eyebrow">Kiroween 2026 · Skeleton Crew</div>
+    <h1 id="hero-title">One runtime.<br><em class="serif">Two haunted applications.</em></h1>
+    <p class="hero-sub"><strong>TouchCore</strong> is a small DOM-independent event runtime: undo, redo, deterministic replay and isolated branches. <strong>Hero Trials</strong> walks it through a six-crypt haunting; <strong>Science Playground</strong> puts it on a midnight lab bench. Same unmodified engine, no shared state.</p>
+    <div class="actions">
+      <a class="btn primary" href="./touchcore/">Enter TouchCore</a>
+      <a class="btn ghost" href="./touchcore/apps/hero-trials/">Play Hero Trials</a>
+      <a class="btn ghost" href="./codex/">Open the Codex</a>
+    </div>
+    <p class="meta">No build step · Node 20+ · MIT licensed</p>
+  </section>
+  <section class="gates" aria-label="Explore the project">
+    <a class="gate" href="./touchcore/">
+      <span class="sigil" aria-hidden="true">🕯️</span>
+      <span class="tag">The runtime</span>
+      <h2>TouchCore</h2>
+      <p>One event-driven core with a pure reducer, bounded history, atomic import validation and a history scrubber. Generate a third app from the same API.</p>
+      <span class="go">Open the framework →</span>
+    </a>
+    <a class="gate" href="./touchcore/apps/hero-trials/">
+      <span class="sigil" aria-hidden="true">💀</span>
+      <span class="tag">App A · The crypt</span>
+      <h2>Hero Trials</h2>
+      <p>Swipe, type or tap through six haunted crypts. Collect runes, summon a bone guardian, dodge patrolling wraiths — and ask the hint coach for the shortest way out.</p>
+      <span class="go">Enter the crypt →</span>
+    </a>
+    <a class="gate" href="./touchcore/apps/science-playground/">
+      <span class="sigil" aria-hidden="true">⚗️</span>
+      <span class="tag">App B · The lab</span>
+      <h2>Science Playground</h2>
+      <p>Record a prediction, take the measurement, and check it against the physical law — inverse-square gravity, a square-root pendulum, or a linear spring.</p>
+      <span class="go">Open the lab bench →</span>
+    </a>
+    <a class="gate" href="./codex/">
+      <span class="sigil" aria-hidden="true">🦇</span>
+      <span class="tag">Kiroween codex</span>
+      <h2>Archive of the Unquiet</h2>
+      <p>Eighteen supernatural archetypes, their literary and folkloric roots, and how each one becomes an original game mechanic. Sources credited in every entry.</p>
+      <span class="go">Open the codex →</span>
+    </a>
+  </section>
+</main>
+<footer class="footer">
+  <span>Built with Kiro · AI-assisted, reviewed and tested · MIT license</span>
+  <nav aria-label="Project links">
+    <a href="https://github.com/kapasainitishreddy/touchcore-kiroween">Source on GitHub</a>
+    <a href="./docs/KIRO_USAGE.md">Kiro usage</a>
+    <a href="./ATTRIBUTION.md">Attribution</a>
+    <a href="./LICENSE">License</a>
+  </nav>
+</footer>
+</div>
+</body>
+</html>

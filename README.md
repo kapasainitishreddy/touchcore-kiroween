@@ -66,6 +66,7 @@ npm start
 
 | URL | Content |
 |---|---|
+| `http://localhost:8080/` | Kiroween landing page |
 | `http://localhost:8080/touchcore/` | Framework overview |
 | `http://localhost:8080/touchcore/apps/hero-trials/` | App A |
 | `http://localhost:8080/touchcore/apps/science-playground/` | App B |

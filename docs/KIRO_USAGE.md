@@ -285,6 +285,18 @@ Exact checks run in this session:
 
 The two-minute QA/demo route is on the start page (`touchcore/start/index.html`, section "Two-minute QA route"). No media rights are marked approved and no pre-hackathon dates are inferred.
 
+### Kiroween landing page (Dec 3, Kiro Web + Amazon Ergo)
+
+Kiro Web session with Amazon Ergo (assistant). The assistant replaced the root `index.html` meta-refresh redirect with a Kiroween landing page: a candle-lit hero linking to the TouchCore framework, Hero Trials, Science Playground and the Archive of the Unquiet codex, plus the GitHub repository. The page is self-contained (inline theme over `shared/base.css`, no new assets), keeps the manifest, icon and standalone-product metadata, and adds a skip link, visible focus styles and reduced-motion handling. Both README run tables list the landing URL, the codex brand links home, and the overview nav gains a Home link. The service worker needed no change: `index.html` was already in its cached file list and `tests/touchcore-cache-assets.test.mjs` pins the cache name.
+
+Exact checks run in this session:
+- `npm test`: 281 tests, 281 pass, 0 fail.
+- `npm run build`: "Built TouchCore into public/"; the landing page and all app routes are in the output.
+- `node tools/media-review.mjs public --require-reviewed`: 15 media files, all reviewed, no issues.
+- HTTP checks on a local server (`PORT=8123`, because 8080 is occupied in the sandbox): 200 for `/`, `/touchcore/`, `/codex/`, both app routes and `shared/base.css`; the root serves the new landing title.
+- Local link check on `index.html`: 17 local links, none missing.
+- Note: the working tree already contained an uncommitted "Replay theater" change in `touchcore/core/toolbar.js` with a duplicate `const box` declaration that broke three test files at parse time. The assistant removed the one stray line so the suite could run; that file remains uncommitted and is not part of this pass.
+
 ## Models and credits
 Requests used Kiro CLI and Kiro Web. Credits came from the included hackathon bonus pool. No paid plan, top-up or upgrade was used. The account meter lags, so exact spend is not claimed.
 
